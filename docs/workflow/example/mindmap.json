@@ -1,0 +1,162 @@
+{
+  "diagram_specs": [
+    {
+      "kind": "mindmap",
+      "title": "温控系统的组成、规则与两轮状态变化",
+      "nodes": [
+        {
+          "id": "root",
+          "label": "温控系统控制逻辑",
+          "kind": "source_claim",
+          "claim_refs": [
+            "c001"
+          ],
+          "shape": "start_end"
+        },
+        {
+          "id": "measure",
+          "label": "测量单元",
+          "kind": "source_claim",
+          "claim_refs": [
+            "c001"
+          ],
+          "shape": "process"
+        },
+        {
+          "id": "probe",
+          "label": "P 采样温度",
+          "kind": "source_claim",
+          "claim_refs": [
+            "c002"
+          ],
+          "shape": "process"
+        },
+        {
+          "id": "adc",
+          "label": "ADC 转为整数 °C",
+          "kind": "source_claim",
+          "claim_refs": [
+            "c002"
+          ],
+          "shape": "process"
+        },
+        {
+          "id": "control",
+          "label": "控制单元",
+          "kind": "source_claim",
+          "claim_refs": [
+            "c001"
+          ],
+          "shape": "process"
+        },
+        {
+          "id": "threshold",
+          "label": "C 按 70°C 判断",
+          "kind": "source_claim",
+          "claim_refs": [
+            "c003"
+          ],
+          "shape": "decision"
+        },
+        {
+          "id": "open",
+          "label": "≥70°C：发送 OPEN",
+          "kind": "source_claim",
+          "claim_refs": [
+            "c003"
+          ],
+          "shape": "end"
+        },
+        {
+          "id": "close",
+          "label": "<70°C：发送 CLOSE",
+          "kind": "source_claim",
+          "claim_refs": [
+            "c003"
+          ],
+          "shape": "end"
+        },
+        {
+          "id": "valve",
+          "label": "V 按命令切换状态",
+          "kind": "source_claim",
+          "claim_refs": [
+            "c004"
+          ],
+          "shape": "process"
+        },
+        {
+          "id": "round72",
+          "label": "72°C：CLOSED → OPEN",
+          "kind": "source_claim",
+          "claim_refs": [
+            "c006"
+          ],
+          "shape": "process"
+        },
+        {
+          "id": "round69",
+          "label": "69°C：OPEN → CLOSED",
+          "kind": "source_claim",
+          "claim_refs": [
+            "c008"
+          ],
+          "shape": "process"
+        }
+      ],
+      "edges": [
+        {
+          "from": "root",
+          "to": "measure",
+          "label": "由测量单元采集读数"
+        },
+        {
+          "from": "measure",
+          "to": "probe",
+          "label": "含探头 P"
+        },
+        {
+          "from": "measure",
+          "to": "adc",
+          "label": "含转换器 ADC"
+        },
+        {
+          "from": "root",
+          "to": "control",
+          "label": "由控制单元处理读数"
+        },
+        {
+          "from": "control",
+          "to": "threshold",
+          "label": "控制器执行阈值判断"
+        },
+        {
+          "from": "threshold",
+          "to": "open",
+          "label": "读数达到或超过 70°C"
+        },
+        {
+          "from": "threshold",
+          "to": "close",
+          "label": "读数低于 70°C"
+        },
+        {
+          "from": "control",
+          "to": "valve",
+          "label": "阀门按命令切换状态"
+        },
+        {
+          "from": "root",
+          "to": "round72",
+          "label": "来源第一轮样例"
+        },
+        {
+          "from": "root",
+          "to": "round69",
+          "label": "来源第二轮样例"
+        }
+      ]
+    }
+  ],
+  "reason": ""
+}

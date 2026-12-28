@@ -1,0 +1,21 @@
+flowchart TD
+  UI["01 浏览器工作台"] -->|"HTTP 请求、轮询"| API["02 FastAPI + 设置"]
+  API -->|"任务详情与资源"| VIEW["07 阅读与修订"]
+  VIEW -->|"人工按章节触发"| API
+  API -->|"可选生成预览"| IMG["独立图像服务"]
+  API -->|"登记与查询"| DB["03 SQLite jobs / meta"]
+  API -->|"启动与共享设置"| WORK["03 Worker"]
+  DB -->|"取出一项"| WORK
+  WORK -->|"按 run_id 更新"| DB
+  WORK -->|"采集"| ACQ["04 字幕与本地 ASR"]
+  ACQ -->|"取来源"| B["B 站"]
+  ACQ -->|"segments"| TXT["05 知识加工和校验"]
+  TXT -->|"正文 / 全篇编排 / 图描述"| MODEL["兼容文本接口"]
+  TXT -->|"diagram_specs"| GRAPH["06 本地图形引擎"]
+  GRAPH -->|"源码与图像"| FILES["任务目录和修订"]
+  WORK -->|"检查点"| FILES
+  API -->|"下载或归档"| EXP["08 成果管理"]
+  FILES -->|"提供资源"| EXP
+  EXP -->|"文件"| OUT["Markdown / ZIP / HTML"]
+  EXP -->|"正式归档"| LIB["原始资料、笔记、索引"]
+  LIB -->|"按目录扫描，只读"| API

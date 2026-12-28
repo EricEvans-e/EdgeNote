@@ -1,0 +1,132 @@
+{
+  "diagram_specs": [
+    {
+      "kind": "process",
+      "title": "从两次采样看阀门怎样切换",
+      "example": "阀门起初关闭。读数达到 70°C 时发出 OPEN，低于 70°C 时发出 CLOSE。测得 72°C 和 69°C 后，阀门如何变化？演示把判断和执行拆开，便于预测，未测量动作时延。",
+      "nodes": [
+        {
+          "id": "readA",
+          "label": "首轮读数 72°C",
+          "claim_refs": [
+            "c005",
+            "c002"
+          ],
+          "kind": "source_claim",
+          "shape": "start_end"
+        },
+        {
+          "id": "commandA",
+          "label": "首轮发送 OPEN",
+          "claim_refs": [
+            "c006",
+            "c003"
+          ],
+          "kind": "source_claim",
+          "shape": "process"
+        },
+        {
+          "id": "valveA",
+          "label": "阀门变为 OPEN",
+          "claim_refs": [
+            "c006",
+            "c004"
+          ],
+          "kind": "source_claim",
+          "shape": "process"
+        },
+        {
+          "id": "readB",
+          "label": "下一秒读数 69°C",
+          "claim_refs": [
+            "c007",
+            "c002"
+          ],
+          "kind": "source_claim",
+          "shape": "process"
+        },
+        {
+          "id": "commandB",
+          "label": "次轮发送 CLOSE",
+          "claim_refs": [
+            "c008",
+            "c003"
+          ],
+          "kind": "source_claim",
+          "shape": "process"
+        },
+        {
+          "id": "valveB",
+          "label": "阀门变为 CLOSED",
+          "claim_refs": [
+            "c008",
+            "c004"
+          ],
+          "kind": "source_claim",
+          "shape": "end"
+        }
+      ],
+      "edges": [
+        {
+          "from": "readA",
+          "to": "commandA",
+          "label": "72 ≥ 70"
+        },
+        {
+          "from": "commandA",
+          "to": "valveA",
+          "label": "执行开启命令"
+        },
+        {
+          "from": "valveA",
+          "to": "readB",
+          "label": "下一秒再采样"
+        },
+        {
+          "from": "readB",
+          "to": "commandB",
+          "label": "69 < 70"
+        },
+        {
+          "from": "commandB",
+          "to": "valveB",
+          "label": "执行关闭命令"
+        }
+      ],
+      "groups": [],
+      "steps": [
+        {
+          "node_id": "readA",
+          "action": "第一次采样",
+          "data": "输入：水温 72°C，阀门关闭 运算：探头采样，ADC 转为整数摄氏度 输出：读数 72°C，阀门关闭"
+        },
+        {
+          "node_id": "commandA",
+          "action": "首轮判断",
+          "data": "输入：读数 72°C，阀门关闭 运算：控制器比较读数与 70°C 的大小 输出：命令 OPEN，阀门仍关闭"
+        },
+        {
+          "node_id": "valveA",
+          "action": "首轮执行",
+          "data": "输入：命令 OPEN，阀门仍关闭 运算：阀门执行控制器发来的命令 输出：阀门开启"
+        },
+        {
+          "node_id": "readB",
+          "action": "第二次采样",
+          "data": "输入：阀门开启 运算：下一秒测得 69°C，ADC 转为整数摄氏度 输出：读数 69°C，阀门开启"
+        },
+        {
+          "node_id": "commandB",
+          "action": "次轮判断",
+          "data": "输入：读数 69°C，阀门开启 运算：按同一阈值规则选择命令 输出：命令 CLOSE，阀门仍开启"
+        },
+        {
+          "node_id": "valveB",
+          "action": "次轮执行",
+          "data": "输入：命令 CLOSE，阀门仍开启 运算：阀门执行控制器发来的命令 输出：阀门关闭"
+        }
+      ]
+    }
+  ],
+  "reason": ""
+}

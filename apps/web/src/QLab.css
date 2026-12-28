@@ -1,0 +1,35 @@
+.ql {container:bridge / inline-size;border:1px solid #dce4f2;background:white;padding:clamp(10px,2vw,24px);border-radius:19px;color:#1b3056;font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;margin:18px 0;box-shadow:0 8px 32px #20335d08}
+.ql button {display:inline-flex;align-items:center;justify-content:center;gap:5px;background:#f2f5fc;color:#345080;border:1px solid transparent;border-radius:9px;font:inherit;font-size:14px;cursor:pointer;padding:7px 12px}
+.ql button:hover {border-color:#a3b8ea}
+.ql-head,.ql-settings,.ql-paths,.ql-steps {display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.ql-head {justify-content:space-between}
+.ql-head strong {display:block;font-size:clamp(17px,3.2cqw,23px)}
+.ql-head small {font-weight:600;color:#31776e}
+.ql-head button,.ql-settings button:last-child,.ql-steps [aria-current] {color:white;background:#283f7c}
+.ql-paths{margin:15px 0}
+.ql-paths [aria-pressed=true]{background:#ddf4eb;color:#066755;border-color:#95d9c8}
+.ql-board{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:15px}
+.ql-board svg{width:100%;display:block}
+.ql-note {font-size:13px;color:#516582;margin-top:9px}
+.ql-dot {transition:transform 1.1s ease-in-out}
+.ql-dot.slip{animation:slip-back 1.15s ease-in-out}
+@keyframes slip-back{0%,100%{transform:translateX(62px)}45%{transform:translateX(194px)}}
+.ql-table{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:6px;font-size:14px;text-align:center;align-items:center}
+.ql-table strong{background:#f3f6fb;border-radius:10px;line-height:56px;font-size:clamp(16px,2.2cqw,20px)}
+.ql-table small{grid-column:1/-1;margin-top:7px;color:#556689;font-size:13px}
+.ql-table strong.ql-read{color:#006c52;background:#d6f5ef}
+.ql-table strong.ql-write{color:#994210;background:#ffebdb}
+.ql-steps{margin:18px 0 12px}
+.ql-steps button{flex:auto;padding:8px 5px}
+.ql-sum{background:#f0f4ff;border-radius:12px;padding:14px 17px}
+.ql-sum b{display:block;color:#294798;margin-bottom:4px;font-size:17px}
+.ql-settings{margin-top:12px}
+.ql-settings label{flex:1 1 140px;font-size:14px}
+.ql-settings input{display:block;width:95%;accent-color:#19796f}
+@container bridge (max-width:620px){
+.ql-board{grid-template-columns:1fr}.ql-table strong{line-height:38px}
+.ql button{padding:7px;font-size:13px}.ql-steps button{flex:1 0 27%}
+.ql-settings label{flex:1 0 45%}.ql-settings button{flex:1 0 40%}
+.ql-head strong{font-size:16px}.ql-note{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.ql-dot,.ql-dot.slip{transition:none;animation:none}}

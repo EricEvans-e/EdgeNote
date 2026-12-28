@@ -1,0 +1,17 @@
+[project]
+name = "edgenote-local"
+version = "0.1.0"
+description = "本机 B 站视频知识笔记工具"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "fastapi==0.163.2", "uvicorn==0.54.0", "httpx==0.28.1",
+  "pydantic==2.14.3", "python-multipart==0.0.34",
+  "yt-dlp==2026.10.26", "faster-whisper==1.2.1", "keyring==25.7.0",
+]
+
+[dependency-groups]
+dev = ["pytest==9.2.0"]
+
+[tool.pytest.ini_options]
+pythonpath = ["apps/server"]
+testpaths = ["tests"]

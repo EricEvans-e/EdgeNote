@@ -1,0 +1,15 @@
+mindmap
+  root(("FlashAttention"))
+    cost["显存瓶颈"]
+      score["稠密分数矩阵 N × N"]
+      io["中间量的 HBM 往返"]
+    split["分块计算"]
+      q["按 Q 行分组"]
+      kv["逐块扫描 K 与 V"]
+    stable["在线 Softmax"]
+      m["行最大值 m"]
+      l["分母 l 与分子 u"]
+      scale["最大值变化时重缩放"]
+    scope["结果与边界"]
+      exact["与标准公式数学等价"]
+      work["稠密计算仍随 N² 增长"]

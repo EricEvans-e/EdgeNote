@@ -1,0 +1,138 @@
+{
+  "diagram_specs": [
+    {
+      "kind": "structure",
+      "title": "温控装置内部单元与读数/命令路径",
+      "nodes": [
+        {
+          "id": "p",
+          "label": "探头 P",
+          "kind": "source_claim",
+          "claim_refs": [
+            "c001",
+            "c002"
+          ],
+          "shape": "process"
+        },
+        {
+          "id": "adc",
+          "label": "转换器 ADC",
+          "kind": "source_claim",
+          "claim_refs": [
+            "c001",
+            "c002"
+          ],
+          "shape": "process"
+        },
+        {
+          "id": "c",
+          "label": "控制器 C",
+          "kind": "source_claim",
+          "claim_refs": [
+            "c001",
+            "c003"
+          ],
+          "shape": "process"
+        },
+        {
+          "id": "threshold",
+          "label": "70°C 阈值比较",
+          "kind": "explanation",
+          "claim_refs": [
+            "c003"
+          ],
+          "shape": "decision"
+        },
+        {
+          "id": "v",
+          "label": "阀门 V",
+          "kind": "source_claim",
+          "claim_refs": [
+            "c001",
+            "c004"
+          ],
+          "shape": "process"
+        },
+        {
+          "id": "open",
+          "label": "OPEN 命令",
+          "kind": "source_claim",
+          "claim_refs": [
+            "c003",
+            "c006"
+          ],
+          "shape": "process"
+        },
+        {
+          "id": "close",
+          "label": "CLOSE 命令",
+          "kind": "source_claim",
+          "claim_refs": [
+            "c003",
+            "c008"
+          ],
+          "shape": "process"
+        }
+      ],
+      "edges": [
+        {
+          "from": "p",
+          "to": "adc",
+          "label": "采样水温"
+        },
+        {
+          "from": "adc",
+          "to": "c",
+          "label": "传递整数读数"
+        },
+        {
+          "from": "c",
+          "to": "threshold",
+          "label": "比较读数与阈值"
+        },
+        {
+          "from": "threshold",
+          "to": "open",
+          "label": "达到或超过 70°C"
+        },
+        {
+          "from": "threshold",
+          "to": "close",
+          "label": "低于 70°C"
+        },
+        {
+          "from": "open",
+          "to": "v",
+          "label": "请求开启"
+        },
+        {
+          "from": "close",
+          "to": "v",
+          "label": "请求关闭"
+        }
+      ],
+      "groups": [
+        {
+          "id": "measurement",
+          "label": "测量单元",
+          "node_ids": [
+            "p",
+            "adc"
+          ]
+        },
+        {
+          "id": "control",
+          "label": "控制单元",
+          "node_ids": [
+            "c",
+            "threshold",
+            "open",
+            "close",
+            "v"
+          ]
+        }
+      ]
+    }
+  ],
+  "reason": ""
+}

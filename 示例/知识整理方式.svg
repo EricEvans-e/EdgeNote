@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1348" height="711" viewBox="0 0 1348 711" role="img" aria-labelledby="mindmap-title">
+    <title id="mindmap-title">把内容变成可用知识</title>
+    <desc>连线表达概念层级，编号沿左栏、右栏依次阅读。</desc>
+    <defs>
+      <linearGradient id="mindmap-paper" x2="83%" y2="100%"><stop stop-color="#f1f8fb"></stop><stop offset="1" stop-color="#f5f2ff"></stop></linearGradient>
+      <linearGradient id="mindmap-core" x2="90%" y2="100%"><stop stop-color="#263764"></stop><stop offset="1" stop-color="#111f45"></stop></linearGradient>
+      <pattern id="mindmap-dots" width="21" height="21" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1" fill="#cbd7ec"></circle></pattern>
+    </defs>
+    <g font-family="&quot;Segoe UI&quot;, &quot;Microsoft YaHei UI&quot;, &quot;Microsoft YaHei&quot;, &quot;Noto Sans CJK SC&quot;, sans-serif">
+      <rect x="0" y="0" width="1348" height="711" rx="28" fill="url(#mindmap-paper)"></rect>
+      <rect x="0" y="0" width="1348" height="711" rx="28" fill="url(#mindmap-dots)" opacity=".74"></rect>
+      <text x="36" y="48" font-size="23" font-weight="700" fill="#344663">思维导图</text>
+      <text x="1312" y="48" text-anchor="end" font-size="16" font-weight="600" fill="#576b93">6 个主题分支</text>
+      <path d="M674 323.5 C494 323.5 494 170.5 472 170.5" fill="none" stroke="#354eac" stroke-width="5" stroke-linecap="round" stroke-opacity=".76"></path><path d="M674 377.5 C494 377.5 494 377.5 472 377.5" fill="none" stroke="#1462ae" stroke-width="5" stroke-linecap="round" stroke-opacity=".76"></path><path d="M674 431.5 C494 431.5 494 584.5 472 584.5" fill="none" stroke="#087967" stroke-width="5" stroke-linecap="round" stroke-opacity=".76"></path><path d="M674 323.5 C854 323.5 854 170.5 876 170.5" fill="none" stroke="#b64e18" stroke-width="5" stroke-linecap="round" stroke-opacity=".76"></path><path d="M674 377.5 C854 377.5 854 377.5 876 377.5" fill="none" stroke="#6240a2" stroke-width="5" stroke-linecap="round" stroke-opacity=".76"></path><path d="M674 431.5 C854 431.5 854 584.5 876 584.5" fill="none" stroke="#40577e" stroke-width="5" stroke-linecap="round" stroke-opacity=".76"></path>
+      <rect x="503" y="206.5" width="342" height="342" rx="171" fill="#eaf1fd" stroke="#bfcee5" stroke-width="2" stroke-dasharray="3 8"></rect>
+      <g data-branch="plain-node-1">
+      <rect x="36" y="85" width="436" height="181" rx="24" fill="#dfe5f3" opacity=".64"></rect>
+      <rect x="36" y="80" width="436" height="181" rx="24" fill="#ffffff" stroke="#dce4f4"></rect>
+      <rect x="54" y="97" width="42" height="42" rx="13" fill="#354eac" opacity=".09"></rect>
+      <path d="M2 3H24V23H2Z M2 10H24 M2 16H24 M10 3V23 M17 3V23" transform="translate(62 105)" fill="none" stroke="#354eac" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+      <text x="449" y="122" text-anchor="end" fill="#354eac" font-size="17" font-weight="700" font-family="Consolas, monospace">01</text>
+    </g><g data-branch="plain-node-4">
+      <rect x="36" y="292" width="436" height="181" rx="24" fill="#dfe5f3" opacity=".64"></rect>
+      <rect x="36" y="287" width="436" height="181" rx="24" fill="#ffffff" stroke="#dce4f4"></rect>
+      <rect x="54" y="304" width="42" height="42" rx="13" fill="#1462ae" opacity=".09"></rect>
+      <path d="M3 3V8Q3 13 8 13H19Q24 13 24 18V23 M3 23V18Q3 13 8 13 M24 3V8Q24 13 19 13" transform="translate(62 312)" fill="none" stroke="#1462ae" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+      <text x="449" y="329" text-anchor="end" fill="#1462ae" font-size="17" font-weight="700" font-family="Consolas, monospace">02</text>
+    </g><g data-branch="plain-node-7">
+      <rect x="36" y="499" width="436" height="181" rx="24" fill="#dfe5f3" opacity=".64"></rect>
+      <rect x="36" y="494" width="436" height="181" rx="24" fill="#ffffff" stroke="#dce4f4"></rect>
+      <rect x="54" y="511" width="42" height="42" rx="13" fill="#087967" opacity=".09"></rect>
+      <path d="M13 1L25 8V20L13 26L1 20V8Z M1 8L13 15L25 8 M13 15V26" transform="translate(62 519)" fill="none" stroke="#087967" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+      <text x="449" y="536" text-anchor="end" fill="#087967" font-size="17" font-weight="700" font-family="Consolas, monospace">03</text>
+    </g><g data-branch="plain-node-10">
+      <rect x="876" y="85" width="436" height="181" rx="24" fill="#dfe5f3" opacity=".64"></rect>
+      <rect x="876" y="80" width="436" height="181" rx="24" fill="#ffffff" stroke="#dce4f4"></rect>
+      <rect x="894" y="97" width="42" height="42" rx="13" fill="#b64e18" opacity=".09"></rect>
+      <path d="M3 22H23 M5 17L15 7L20 12L10 22H5Z M16 6L19 3L24 8L21 11" transform="translate(902 105)" fill="none" stroke="#b64e18" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+      <text x="1289" y="122" text-anchor="end" fill="#b64e18" font-size="17" font-weight="700" font-family="Consolas, monospace">04</text>
+    </g><g data-branch="plain-node-13">
+      <rect x="876" y="292" width="436" height="181" rx="24" fill="#dfe5f3" opacity=".64"></rect>
+      <rect x="876" y="287" width="436" height="181" rx="24" fill="#ffffff" stroke="#dce4f4"></rect>
+      <rect x="894" y="304" width="42" height="42" rx="13" fill="#6240a2" opacity=".09"></rect>
+      <path d="M13 1A12 12 0 1 0 13.01 1 M18 7L15 15L7 19L11 10Z" transform="translate(902 312)" fill="none" stroke="#6240a2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+      <text x="1289" y="329" text-anchor="end" fill="#6240a2" font-size="17" font-weight="700" font-family="Consolas, monospace">05</text>
+    </g><g data-branch="plain-node-16">
+      <rect x="876" y="499" width="436" height="181" rx="24" fill="#dfe5f3" opacity=".64"></rect>
+      <rect x="876" y="494" width="436" height="181" rx="24" fill="#ffffff" stroke="#dce4f4"></rect>
+      <rect x="894" y="511" width="42" height="42" rx="13" fill="#40577e" opacity=".09"></rect>
+      <path d="M13 1A12 12 0 1 0 13.01 1 M7 13L11 17L20 8" transform="translate(902 519)" fill="none" stroke="#40577e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+      <text x="1289" y="536" text-anchor="end" fill="#40577e" font-size="17" font-weight="700" font-family="Consolas, monospace">06</text>
+    </g>
+      <path d="M78 144 V183.5 H78" fill="none" stroke="#354eac" stroke-opacity=".38" stroke-width="1.6"></path><circle cx="78" cy="183.5" r="4.4" fill="#354eac"></circle><path d="M78 144 V226.5 H78" fill="none" stroke="#354eac" stroke-opacity=".38" stroke-width="1.6"></path><circle cx="78" cy="226.5" r="4.4" fill="#354eac"></circle><path d="M78 351 V390.5 H78" fill="none" stroke="#1462ae" stroke-opacity=".38" stroke-width="1.6"></path><circle cx="78" cy="390.5" r="4.4" fill="#1462ae"></circle><path d="M78 351 V433.5 H78" fill="none" stroke="#1462ae" stroke-opacity=".38" stroke-width="1.6"></path><circle cx="78" cy="433.5" r="4.4" fill="#1462ae"></circle><path d="M78 558 V597.5 H78" fill="none" stroke="#087967" stroke-opacity=".38" stroke-width="1.6"></path><circle cx="78" cy="597.5" r="4.4" fill="#087967"></circle><path d="M78 558 V640.5 H78" fill="none" stroke="#087967" stroke-opacity=".38" stroke-width="1.6"></path><circle cx="78" cy="640.5" r="4.4" fill="#087967"></circle><path d="M918 144 V183.5 H918" fill="none" stroke="#b64e18" stroke-opacity=".38" stroke-width="1.6"></path><circle cx="918" cy="183.5" r="4.4" fill="#b64e18"></circle><path d="M918 144 V226.5 H918" fill="none" stroke="#b64e18" stroke-opacity=".38" stroke-width="1.6"></path><circle cx="918" cy="226.5" r="4.4" fill="#b64e18"></circle><path d="M918 351 V390.5 H918" fill="none" stroke="#6240a2" stroke-opacity=".38" stroke-width="1.6"></path><circle cx="918" cy="390.5" r="4.4" fill="#6240a2"></circle><path d="M918 351 V433.5 H918" fill="none" stroke="#6240a2" stroke-opacity=".38" stroke-width="1.6"></path><circle cx="918" cy="433.5" r="4.4" fill="#6240a2"></circle><path d="M918 558 V597.5 H918" fill="none" stroke="#40577e" stroke-opacity=".38" stroke-width="1.6"></path><circle cx="918" cy="597.5" r="4.4" fill="#40577e"></circle><path d="M918 558 V640.5 H918" fill="none" stroke="#40577e" stroke-opacity=".38" stroke-width="1.6"></path><circle cx="918" cy="640.5" r="4.4" fill="#40577e"></circle>
+      <g data-node="root"><title>把内容变成可用知识</title><rect x="518" y="221.5" width="312" height="312" rx="156" fill="url(#mindmap-core)"></rect><g fill="none" stroke="#afc4ff" stroke-width="2" stroke-linecap="round" transform="translate(674 339.5)" aria-hidden="true">
+      <path d="M-5 0L-24-8M-5 0L-24 8M5 0L24-8M5 0L24 8"></path>
+      <circle r="5"></circle><circle cx="-27" cy="-9" r="3"></circle><circle cx="-27" cy="9" r="3"></circle><circle cx="27" cy="-9" r="3"></circle><circle cx="27" cy="9" r="3"></circle>
+    </g>
+      <text xml:space="preserve" text-anchor="middle" dominant-baseline="central" font-size="29" font-weight="700" fill="#ffffff"><tspan x="674" y="378">把内容变成可用知</tspan><tspan x="674" y="421">识</tspan></text>
+    </g><g data-node="plain-node-1"><title>看清结构</title><rect x="94" y="100" width="316" height="46" rx="8" fill="none"></rect>
+      <text xml:space="preserve" text-anchor="start" dominant-baseline="central" font-size="23" font-weight="700" fill="#354eac"><tspan x="112" y="123">看清结构</tspan></text>
+    </g><g data-node="plain-node-2"><title>核心问题与概念</title><rect x="77" y="163" width="383" height="41" rx="8" fill="none"></rect>
+      <text xml:space="preserve" text-anchor="start" dominant-baseline="central" font-size="20" font-weight="500" fill="#233759"><tspan x="95" y="183.5">核心问题与概念</tspan></text>
+    </g><g data-node="plain-node-3"><title>层级与前置关系</title><rect x="77" y="206" width="383" height="41" rx="8" fill="none"></rect>
+      <text xml:space="preserve" text-anchor="start" dominant-baseline="central" font-size="20" font-weight="500" fill="#233759"><tspan x="95" y="226.5">层级与前置关系</tspan></text>
+    </g><g data-node="plain-node-4"><title>解释原理</title><rect x="94" y="307" width="316" height="46" rx="8" fill="none"></rect>
+      <text xml:space="preserve" text-anchor="start" dominant-baseline="central" font-size="23" font-weight="700" fill="#1462ae"><tspan x="112" y="330">解释原理</tspan></text>
+    </g><g data-node="plain-node-5"><title>推理与作用机制</title><rect x="77" y="370" width="383" height="41" rx="8" fill="none"></rect>
+      <text xml:space="preserve" text-anchor="start" dominant-baseline="central" font-size="20" font-weight="500" fill="#233759"><tspan x="95" y="390.5">推理与作用机制</tspan></text>
+    </g><g data-node="plain-node-6"><title>条件与反例</title><rect x="77" y="413" width="383" height="41" rx="8" fill="none"></rect>
+      <text xml:space="preserve" text-anchor="start" dominant-baseline="central" font-size="20" font-weight="500" fill="#233759"><tspan x="95" y="433.5">条件与反例</tspan></text>
+    </g><g data-node="plain-node-7"><title>建立联系</title><rect x="94" y="514" width="316" height="46" rx="8" fill="none"></rect>
+      <text xml:space="preserve" text-anchor="start" dominant-baseline="central" font-size="23" font-weight="700" fill="#087967"><tspan x="112" y="537">建立联系</tspan></text>
+    </g><g data-node="plain-node-8"><title>关联已有知识</title><rect x="77" y="577" width="383" height="41" rx="8" fill="none"></rect>
+      <text xml:space="preserve" text-anchor="start" dominant-baseline="central" font-size="20" font-weight="500" fill="#233759"><tspan x="95" y="597.5">关联已有知识</tspan></text>
+    </g><g data-node="plain-node-9"><title>保留分歧与证据</title><rect x="77" y="620" width="383" height="41" rx="8" fill="none"></rect>
+      <text xml:space="preserve" text-anchor="start" dominant-baseline="central" font-size="20" font-weight="500" fill="#233759"><tspan x="95" y="640.5">保留分歧与证据</tspan></text>
+    </g><g data-node="plain-node-10"><title>转成应用</title><rect x="934" y="100" width="316" height="46" rx="8" fill="none"></rect>
+      <text xml:space="preserve" text-anchor="start" dominant-baseline="central" font-size="23" font-weight="700" fill="#b64e18"><tspan x="952" y="123">转成应用</tspan></text>
+    </g><g data-node="plain-node-11"><title>例子与使用方法</title><rect x="917" y="163" width="383" height="41" rx="8" fill="none"></rect>
+      <text xml:space="preserve" text-anchor="start" dominant-baseline="central" font-size="20" font-weight="500" fill="#233759"><tspan x="935" y="183.5">例子与使用方法</tspan></text>
+    </g><g data-node="plain-node-12"><title>适用边界与判断</title><rect x="917" y="206" width="383" height="41" rx="8" fill="none"></rect>
+      <text xml:space="preserve" text-anchor="start" dominant-baseline="central" font-size="20" font-weight="500" fill="#233759"><tspan x="935" y="226.5">适用边界与判断</tspan></text>
+    </g><g data-node="plain-node-13"><title>检查理解</title><rect x="934" y="307" width="316" height="46" rx="8" fill="none"></rect>
+      <text xml:space="preserve" text-anchor="start" dominant-baseline="central" font-size="23" font-weight="700" fill="#6240a2"><tspan x="952" y="330">检查理解</tspan></text>
+    </g><g data-node="plain-node-14"><title>解释与迁移问题</title><rect x="917" y="370" width="383" height="41" rx="8" fill="none"></rect>
+      <text xml:space="preserve" text-anchor="start" dominant-baseline="central" font-size="20" font-weight="500" fill="#233759"><tspan x="935" y="390.5">解释与迁移问题</tspan></text>
+    </g><g data-node="plain-node-15"><title>参考答案与回看</title><rect x="917" y="413" width="383" height="41" rx="8" fill="none"></rect>
+      <text xml:space="preserve" text-anchor="start" dominant-baseline="central" font-size="20" font-weight="500" fill="#233759"><tspan x="935" y="433.5">参考答案与回看</tspan></text>
+    </g><g data-node="plain-node-16"><title>保留依据</title><rect x="934" y="514" width="316" height="46" rx="8" fill="none"></rect>
+      <text xml:space="preserve" text-anchor="start" dominant-baseline="central" font-size="23" font-weight="700" fill="#40577e"><tspan x="952" y="537">保留依据</tspan></text>
+    </g><g data-node="plain-node-17"><title>原始资料与定位</title><rect x="917" y="577" width="383" height="41" rx="8" fill="none"></rect>
+      <text xml:space="preserve" text-anchor="start" dominant-baseline="central" font-size="20" font-weight="500" fill="#233759"><tspan x="935" y="597.5">原始资料与定位</tspan></text>
+    </g><g data-node="plain-node-18"><title>区分来源与推导</title><rect x="917" y="620" width="383" height="41" rx="8" fill="none"></rect>
+      <text xml:space="preserve" text-anchor="start" dominant-baseline="central" font-size="20" font-weight="500" fill="#233759"><tspan x="935" y="640.5">区分来源与推导</tspan></text>
+    </g>
+    </g>
+  </svg>

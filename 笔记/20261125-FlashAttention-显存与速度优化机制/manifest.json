@@ -1,0 +1,248 @@
+{
+  "source": {
+    "title": "什么是 FlashAttention？从稠密注意力到在线分块计算",
+    "url": "https://www.bilibili.com/video/BV1irPTzGEhG",
+    "author": "向量隐修会",
+    "bvid": "BV1irPTzGEhG",
+    "page": 1,
+    "duration_seconds": 2012.381
+  },
+  "segments": [
+    {
+      "segment_id": "s0001",
+      "start_ms": 0,
+      "end_ms": 2260,
+      "text": "章节定位 · 注意力与序列长度",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0006",
+      "start_ms": 13720,
+      "end_ms": 15960,
+      "text": "章节定位 · 分数矩阵与显存开销",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0008",
+      "start_ms": 23380,
+      "end_ms": 24620,
+      "text": "章节定位 · 每头显存估算",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0011",
+      "start_ms": 30720,
+      "end_ms": 32920,
+      "text": "章节定位 · 输入、投影和注意力头",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0031",
+      "start_ms": 91780,
+      "end_ms": 95960,
+      "text": "章节定位 · 上下文长度与维度",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0089",
+      "start_ms": 307040,
+      "end_ms": 313800,
+      "text": "章节定位 · 点积、归一化与加权",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0094",
+      "start_ms": 328040,
+      "end_ms": 333900,
+      "text": "章节定位 · 蒹葭苍苍，白露为霜",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0127",
+      "start_ms": 451100,
+      "end_ms": 461830,
+      "text": "章节定位 · 不同位置对输出的贡献",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0143",
+      "start_ms": 515010,
+      "end_ms": 517190,
+      "text": "章节定位 · 完整矩阵与分块实现",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0264",
+      "start_ms": 888960,
+      "end_ms": 895840,
+      "text": "章节定位 · 数学等价与数值精度",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0285",
+      "start_ms": 931860,
+      "end_ms": 934980,
+      "text": "章节定位 · 避免指数溢出",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0332",
+      "start_ms": 1054430,
+      "end_ms": 1057890,
+      "text": "章节定位 · 分块递推需要保留的状态",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0384",
+      "start_ms": 1206670,
+      "end_ms": 1209390,
+      "text": "章节定位 · 对齐两块分数的尺度",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0386",
+      "start_ms": 1212090,
+      "end_ms": 1216540,
+      "text": "章节定位 · 相同基准下合并分子和分母",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0435",
+      "start_ms": 1366570,
+      "end_ms": 1369110,
+      "text": "章节定位 · 多头注意力的任务划分",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0440",
+      "start_ms": 1378770,
+      "end_ms": 1381250,
+      "text": "章节定位 · 矩阵块与存储层级",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0504",
+      "start_ms": 1594550,
+      "end_ms": 1598030,
+      "text": "章节定位 · 处理前一块",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0511",
+      "start_ms": 1608810,
+      "end_ms": 1612910,
+      "text": "章节定位 · 最大值变化与重缩放",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0512",
+      "start_ms": 1615150,
+      "end_ms": 1618970,
+      "text": "章节定位 · 换入下一个块",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0541",
+      "start_ms": 1725580,
+      "end_ms": 1731600,
+      "text": "章节定位 · 检查换算后的结果",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0561",
+      "start_ms": 1818000,
+      "end_ms": 1820760,
+      "text": "章节定位 · 减少数据读写",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0567",
+      "start_ms": 1839220,
+      "end_ms": 1843200,
+      "text": "章节定位 · 访存开销",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0587",
+      "start_ms": 1898830,
+      "end_ms": 1901130,
+      "text": "章节定位 · 稠密计算量与线性注意力",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0611",
+      "start_ms": 1988060,
+      "end_ms": 1989560,
+      "text": "章节定位 · 性能收益与局限",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "mindmap",
+      "kind": "mindmap",
+      "filename": "思维导图.mmd",
+      "title": "思维导图"
+    },
+    {
+      "id": "structure",
+      "kind": "structure",
+      "filename": "GPU分块数据流.mmd",
+      "title": "GPU分块数据流"
+    },
+    {
+      "id": "process",
+      "kind": "process",
+      "filename": "在线Softmax双块演算.mmd",
+      "title": "在线Softmax双块演算"
+    }
+  ]
+}

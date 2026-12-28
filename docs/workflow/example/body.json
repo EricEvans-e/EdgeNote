@@ -1,0 +1,199 @@
+{
+  "title": "温控系统怎样根据温度切换阀门",
+  "summary": "每秒由探头采样并由 ADC 形成整数摄氏度读数，控制器按 70°C 阈值向阀门发送 OPEN 或 CLOSE 命令。来源示例从 CLOSED 开始，72°C 后切为 OPEN，下一秒 69°C 后切回 CLOSED。",
+  "sections": [
+    {
+      "heading": "组成和整体路径",
+      "kind": "concept",
+      "claims": [
+        {
+          "claim_id": "c001",
+          "text": "系统由测量单元 P、ADC 和控制单元 C、V 组成。",
+          "kind": "source_claim",
+          "segment_ids": [
+            "s0001"
+          ],
+          "evidence": [
+            {
+              "segment_id": "s0001",
+              "quote": "温控装置有两个单元：测量单元包含探头 P 和转换器 ADC。控制单元包含控制器 C 和阀门 V。"
+            }
+          ]
+        },
+        {
+          "claim_id": "c009",
+          "text": "把来源分别给出的组成、信号路径和两轮状态记录串起来，可以沿 P→ADC→C→V 追踪温度读数如何触发阀门状态变化。",
+          "kind": "explanation",
+          "segment_ids": [
+            "s0001",
+            "s0002",
+            "s0003",
+            "s0004",
+            "s0006",
+            "s0008"
+          ],
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "heading": "测量、比较与控制命令",
+      "kind": "mechanism",
+      "claims": [
+        {
+          "claim_id": "c002",
+          "text": "每秒由 P 采样，ADC 把温度转换为整数摄氏度读数并交给 C。",
+          "kind": "source_claim",
+          "segment_ids": [
+            "s0002"
+          ],
+          "evidence": [
+            {
+              "segment_id": "s0002",
+              "quote": "每秒由 P 采样水温，再由 ADC 转成整数摄氏度读数并送到 C。"
+            }
+          ]
+        },
+        {
+          "claim_id": "c003",
+          "text": "C 以 70°C 为阈值，读数 ≥70°C 发送 OPEN，读数 <70°C 发送 CLOSE。",
+          "kind": "source_claim",
+          "segment_ids": [
+            "s0003"
+          ],
+          "evidence": [
+            {
+              "segment_id": "s0003",
+              "quote": "C 使用 70°C 阈值比较读数：读数大于或等于 70°C 时发送 OPEN，小于 70°C 时发送 CLOSE。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "第一轮：72°C 后阀门打开",
+      "kind": "example",
+      "claims": [
+        {
+          "claim_id": "c005",
+          "text": "第一轮初态为 CLOSED，采样值为 72°C，ADC 输出整数 72。",
+          "kind": "source_claim",
+          "segment_ids": [
+            "s0005"
+          ],
+          "evidence": [
+            {
+              "segment_id": "s0005",
+              "quote": "初始状态为 CLOSED。第一次采样是 72°C，P 得到 72，ADC 输出整数 72。"
+            }
+          ]
+        },
+        {
+          "claim_id": "c006",
+          "text": "第一轮中 72 ≥70，C 发送 OPEN，V 转为 OPEN。",
+          "kind": "source_claim",
+          "segment_ids": [
+            "s0006"
+          ],
+          "evidence": [
+            {
+              "segment_id": "s0006",
+              "quote": "C 比较 72 ≥ 70，发送 OPEN。V 从 CLOSED 切换到 OPEN。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "第二轮：69°C 后阀门关闭",
+      "kind": "example",
+      "claims": [
+        {
+          "claim_id": "c007",
+          "text": "第二轮在下一秒采样 69°C，ADC 输出整数 69。",
+          "kind": "source_claim",
+          "segment_ids": [
+            "s0007"
+          ],
+          "evidence": [
+            {
+              "segment_id": "s0007",
+              "quote": "下一秒采样为 69°C，ADC 输出整数 69。"
+            }
+          ]
+        },
+        {
+          "claim_id": "c008",
+          "text": "第二轮中 69 <70，C 发送 CLOSE，V 从 OPEN 转为 CLOSED。",
+          "kind": "source_claim",
+          "segment_ids": [
+            "s0008"
+          ],
+          "evidence": [
+            {
+              "segment_id": "s0008",
+              "quote": "C 比较 69 < 70，发送 CLOSE。V 从 OPEN 切换到 CLOSED。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "阀门如何应用控制命令",
+      "kind": "mechanism",
+      "claims": [
+        {
+          "claim_id": "c004",
+          "text": "V 收到 OPEN 时由 CLOSED 转为 OPEN，收到 CLOSE 时由 OPEN 转为 CLOSED。",
+          "kind": "source_claim",
+          "segment_ids": [
+            "s0004"
+          ],
+          "evidence": [
+            {
+              "segment_id": "s0004",
+              "quote": "V 收到 OPEN 后从 CLOSED 切换到 OPEN。收到 CLOSE 后从 OPEN 切换到 CLOSED。"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "第一轮为什么会从 CLOSED 切换到 OPEN？",
+      "answer": "读数为 72°C，达到或超过 70°C 阈值，因此 C 发送 OPEN，V 从 CLOSED 切换到 OPEN。",
+      "segment_ids": [
+        "s0003",
+        "s0005",
+        "s0006"
+      ]
+    },
+    {
+      "question": "第二轮改变了哪个输入，V 最终处于什么状态？",
+      "answer": "下一秒读数为 69°C，低于 70°C，所以 C 发送 CLOSE。V 的当前状态为 OPEN，收到 CLOSE 后切回 CLOSED。",
+      "segment_ids": [
+        "s0003",
+        "s0004",
+        "s0007",
+        "s0008"
+      ]
+    },
+    {
+      "question": "恰好 70°C 时，控制器会发出什么命令？",
+      "answer": "按给定规则推导，等号属于开启条件，控制器发出 OPEN。两轮原始记录没有测量这个临界值。",
+      "segment_ids": [
+        "s0003"
+      ]
+    }
+  ],
+  "limitations": [
+    "材料描述抽象控制规则和两个温度样例，没有提供阀门机械结构、测温误差、冷却速率或等待时长，不能据此估算实际温控表现。"
+  ],
+  "tags": [
+    "温控系统",
+    "数据路径",
+    "阈值控制"
+  ],
+  "diagram_specs": []
+}

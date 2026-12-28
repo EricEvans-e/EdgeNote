@@ -1,0 +1,95 @@
+{
+  "source": {
+    "title": "CPU、GPU、NPU：按任务结构理解分工与选型",
+    "url": "https://www.bilibili.com/video/BV1wbcdeWENh",
+    "author": "工科男孙老师",
+    "bvid": "BV1wbcdeWENh",
+    "page": 1,
+    "duration_seconds": 458
+  },
+  "segments": [
+    {
+      "segment_id": "s0001",
+      "start_ms": 32000,
+      "end_ms": 115000,
+      "text": "章节定位 · 坐标变换与数据并行",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0002",
+      "start_ms": 118000,
+      "end_ms": 130000,
+      "text": "章节定位 · 计算之间的依赖",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0066",
+      "start_ms": 140000,
+      "end_ms": 223000,
+      "text": "章节定位 · 四个输入如何选择分支",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0004",
+      "start_ms": 225000,
+      "end_ms": 266000,
+      "text": "章节定位 · 处理器的分工",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0005",
+      "start_ms": 268000,
+      "end_ms": 335000,
+      "text": "章节定位 · 矩阵计算和专用单元",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0006",
+      "start_ms": 338000,
+      "end_ms": 419000,
+      "text": "章节定位 · NPU 的应用场景",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    },
+    {
+      "segment_id": "s0007",
+      "start_ms": 422000,
+      "end_ms": 451000,
+      "text": "章节定位 · 适用条件",
+      "timeline_id": "original",
+      "mapped_to_original": true,
+      "source_kind": "chapter"
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "mindmap",
+      "kind": "mindmap",
+      "filename": "思维导图.mmd",
+      "title": "思维导图"
+    },
+    {
+      "id": "selection",
+      "kind": "process",
+      "filename": "处理器选择逻辑.mmd",
+      "title": "处理器选择逻辑"
+    },
+    {
+      "id": "gpu-branch",
+      "kind": "process",
+      "filename": "GPU分支分歧.mmd",
+      "title": "GPU分支分歧"
+    }
+  ]
+}
