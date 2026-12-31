@@ -1,6 +1,7 @@
 [project]
 name = "edgenote-local"
 version = "0.1.0"
+license = "MIT"
 description = "本机 B 站视频知识笔记工具"
 requires-python = ">=3.11,<3.14"
 dependencies = [
