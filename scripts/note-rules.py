@@ -32,6 +32,22 @@ def trials():
     return cases
 
 
+def check_outline(sections):
+    """Review trial titles without making a style issue discard a live note."""
+    seen = set()
+    for index, section in enumerate(sections):
+        parts = [part.strip() for part in section['heading'].split('｜')]
+        topic = re.sub(r'^(?:\d{2}　|\d{2}\s+·\s+)', '', parts[0]).strip()
+        location = f'sections[{index}].heading'
+        if not topic or len(parts) > 2 or not all(parts) or re.search(r'[?？\r\n]', topic):
+            raise ValueError(f'{location} 请写知识点名称，问题放在全角竖线「｜」之后')
+        key = re.sub(r'\s+', '', topic).casefold()
+        if key in seen:
+            raise ValueError(f'{location} 导航短名重复，请加上区分对象、条件或机制')
+        seen.add(key)
+    print(f'阅读导航：{len(seen)} 个独立短名；术语及语义另行核对。')
+
+
 def check(segments, folder, graphs):
     """Check raw provider content, before EdgeNote adds provenance metadata."""
     def load(stage):
@@ -40,10 +56,17 @@ def check(segments, folder, graphs):
     body = load('body')
     validate_note(body, validate_segments(segments))
     notes.validate_generated_body(body)
+    check_outline(body['sections'])
     for kind in graphs:
         response = load(kind)
         catalog = notes._diagram_input(body, 36000, kind)
+        requested = sum(len(spec.get('experiments', [])) for spec in response['diagram_specs'])
         notes.validate_generated_diagram(response, kind, catalog)
+        if requested:
+            accepted = sum(len(spec.get('experiments', [])) for spec in response['diagram_specs'])
+            print(f'可复算实验：{accepted}/{requested}。')
+            if accepted != requested:
+                raise ValueError('试跑实验有降级：请复核运算类型、来源输入、参数顺序及期望值。')
         body['diagram_specs'].extend(response['diagram_specs'])
     print('通过本地结构与引用校验', len(segments), '段，', len(graphs), '图。语义与数值另按试跑集复核。')
     return body
@@ -55,8 +78,8 @@ def package(path, cases):
         return json.dumps(obj, ensure_ascii=False, indent=2) + '\n'
     path.parent.mkdir(exist_ok=True, parents=True)
     with ZipFile(path, 'w', compression=ZIP_DEFLATED) as archive:
-        for name in ('model-independent-note-standard.md', 'knowledge-note-layout.md',
-                     'workflow/model-trials.md', 'workflow/model-playbook.md'):
+        for name in ('model-independent-note-standard.md', 'knowledge-note-layout.md', 'visual-learning-plan.md',
+                     'workflow/model-trials.md', 'workflow/model-playbook.md', 'workflow/motion-playbook.md'):
             archive.write(ROOT / 'docs' / name, 'docs/' + name)
         for stage in INSTRUCTIONS:
             archive.writestr('contracts/' + stage + '.json', encode(stage_contract(stage)))

@@ -1,20 +1,33 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs/promises';
+const port=process.argv[2]??'8765';
+if(!/^\d{1,5}$/.test(port)||Number(port)<1||Number(port)>65535)throw Error('请选择有效的本机端口');
+const base='http://127.0.0.1:'+port;
 
 async function verifyScenes(page, count) {
   const list = page.locator('.atlas-list button');
-  if(await list.count()<count) throw new Error('图解索引不完整');
-  for(let i=0;i<count;i++){
+  const stage = page.locator('.atlas-stage');
+  const seen = new Set();
+  for(let i=0;i<await list.count();i++){
     await list.nth(i).click();
-    const picture=page.locator('.atlas-stage .diagram-preview img').first();
+    await stage.locator('section,article').first().waitFor();
+    const card = stage.locator('.diagram-card');
+    if(!await card.count()) continue; // A lab or walkthrough is a scene, not a diagram asset.
+    const original = card.getByRole('button',{name:'原始导图',exact:true});
+    if(await original.count()) await original.click();
+    const picture=card.locator('.diagram-preview img').first();
     await picture.waitFor({state:'attached'});
-    await picture.evaluate(async image=>{image.loading='eager';await image.decode()});
+    seen.add(await picture.evaluate(async image=>{
+      image.loading='eager';
+      await image.decode();
+      return image.src;
+    }));
   }
-  await list.first().click();
+  if(seen.size!==count) throw new Error('已解码的图示数量不符：'+seen.size+' / '+count);
+  if(await list.count()) await list.first().click();
 }
 
-const browserPath = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
-const browser = await chromium.launch({ headless: true, executablePath: browserPath });
+const browser = await chromium.launch({headless:true,channel:process.env.EDGENOTE_BROWSER||'msedge'});
 const page = await browser.newPage({ viewport: { width: 1440, height: 960 }, deviceScaleFactor: 1 });
 const errors = [];
 const imageGenerationRequests = [];
@@ -24,7 +37,7 @@ page.on('request', request => {
 });
 await fs.mkdir('.edgenote', {recursive:true});
 try {
-  const response = await page.goto('http://127.0.0.1:8765/', { waitUntil: 'networkidle' });
+  const response = await page.goto(base+'/', { waitUntil: 'networkidle' });
   await page.screenshot({ path: '.edgenote/home-desktop.png', fullPage: true });
   const title = await page.title();
   const bodyText = await page.locator('body').innerText();
@@ -33,17 +46,12 @@ try {
   let fullJob = null;
   try {
     const id=(await fs.readFile('.edgenote/full-validation-id.txt','utf8')).trim();
-    const data=await page.request.get(`http://127.0.0.1:8765/api/jobs/${id}`);
+    const data=await page.request.get(base+'/api/jobs/'+encodeURIComponent(id));
     if(data.ok()) fullJob=await data.json();
   } catch {}
   if(fullJob){
-    const recent = page.locator('.recent-jobs button').filter({hasText:fullJob.title}).first();
-    if (await recent.count()) await recent.click();
-    else {
-      await page.getByRole('button', {name:/知识任务/}).first().click();
-      await page.locator('.task-row').filter({hasText:fullJob.title}).first().click();
-    }
-    await page.getByRole('heading',{name:fullJob.title,exact:true}).waitFor();
+    await page.goto(base+'/?note='+encodeURIComponent(fullJob.id));
+    await page.locator('.job-title-block').getByRole('heading',{name:fullJob.title,exact:true}).waitFor();
     await page.locator('.markdown-body').waitFor();
     await page.screenshot({path:'.edgenote/result-desktop.png',fullPage:false});
     if (fullJob.note?.sections?.length) {
@@ -60,19 +68,22 @@ try {
       await page.screenshot({path:'.edgenote/illustration-panel-desktop.png',fullPage:false});
       if (imageGenerationRequests.length) throw new Error('打开笔记时意外自动调用了图片模型');
     }
-    await page.getByRole('tab',{name:/图示/}).click();
-    await page.locator('.diagram-card').first().waitFor();
-    await verifyScenes(page,fullJob.diagrams.filter(d=>d.status==='ready').length);
-    await page.screenshot({path:'.edgenote/diagrams-desktop.png',fullPage:true});
+    const ready=fullJob.diagrams.filter(d=>d.status==='ready').length;
+    if(ready){
+      await page.getByRole('tab',{name:/图示/}).click();
+      await verifyScenes(page,ready);
+      await page.screenshot({path:'.edgenote/diagrams-desktop.png',fullPage:true});
+    }
     await page.getByRole('tab',{name:/来源片段/}).click();
     const more = page.getByRole('button',{name:/继续查看 · 还有/});
     while(await more.count()) await more.click();
     if(await page.locator('.segment-list .segment').count()!==fullJob.segments.length) throw new Error('来源片段显示不完整');
     await page.screenshot({path:'.edgenote/sources-desktop.png',fullPage:false});
-    await page.goto('http://127.0.0.1:8765/',{waitUntil:'networkidle'});
+    await page.goto(base+'/',{waitUntil:'networkidle'});
   }
-  const demoButton = page.getByRole('button', { name: /CPU、GPU 与 NPU/ }).first();
-  if (await demoButton.count()) {
+  const demoButton = page.locator('.examples').getByRole('button', { name: /CPU、GPU 与 NPU/ });
+  const hasDemo=(await page.request.get(base+'/api/jobs/library-cpu')).ok();
+  if (hasDemo) {
     await demoButton.click();
     await page.locator('.existing-case').waitFor({ timeout: 5000 });
     if (!(await page.locator('.existing-case').innerText()).includes('非新生成')) throw new Error('案例来源说明缺失');
@@ -80,7 +91,8 @@ try {
     await page.locator('.reader').getByRole('heading', { name: 'CPU、GPU、NPU：按任务结构理解分工与选型', exact: true }).waitFor({ timeout: 5000 });
     if (await page.locator('.note-toc').count() !== 1) throw new Error('案例阅读导航没有显示');
     if ((await page.locator('.markdown-body').innerText()).includes('entry_kind:')) throw new Error('案例元数据泄漏到正文预览');
-    if (await page.locator('.markdown-body .note-figure img').count() !== 3) throw new Error('案例正文没有显示三张新版图示');
+    const figures=page.locator('.markdown-body .note-figure');
+    if (await figures.count() !== 3 || await figures.locator('.mind-canvas .limb').count()===0) throw new Error('案例正文缺少图示或导图分支');
     await page.screenshot({ path: '.edgenote/demo-note-desktop.png', fullPage: false });
     await page.getByRole('tab', { name: /图示/ }).click();
     await verifyScenes(page,3);
@@ -94,12 +106,12 @@ try {
     await page.screenshot({path:'.edgenote/demo-note-mobile.png',fullPage:false});
   }
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('http://127.0.0.1:8765/', { waitUntil: 'networkidle' });
+  await page.goto(base+'/', { waitUntil: 'networkidle' });
   await page.screenshot({ path: '.edgenote/home-mobile.png', fullPage: true });
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   if (overflow) throw new Error('移动端出现横向溢出');
   if (errors.length) throw new Error('浏览器运行错误：' + errors.join('; '));
-  console.log(JSON.stringify({ title, desktop: 'ok', fullGeneratedNote:fullJob?'ok':'not present', segments:fullJob?.segments.length, readyDiagrams:fullJob?.diagrams.filter(d=>d.status==='ready').length, illustrationPanel:fullJob?.note?.sections?.length?'ok':'not applicable', imageGenerationRequests:imageGenerationRequests.length, demo: 'ok', mobile: 'ok', browserErrors: errors.length }));
+  console.log(JSON.stringify({ title, desktop: 'ok', fullGeneratedNote:fullJob?'ok':'not present', segments:fullJob?.segments.length, readyDiagrams:fullJob?.diagrams.filter(d=>d.status==='ready').length, illustrationPanel:fullJob?.note?.sections?.length?'ok':'not applicable', imageGenerationRequests:imageGenerationRequests.length, demo: hasDemo?'ok':'not present', mobile: 'ok', browserErrors: errors.length }));
 } finally {
   await browser.close();
 }

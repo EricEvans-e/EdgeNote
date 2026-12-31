@@ -3,7 +3,7 @@
   "summary": "每秒由探头采样并由 ADC 形成整数摄氏度读数，控制器按 70°C 阈值向阀门发送 OPEN 或 CLOSE 命令。来源示例从 CLOSED 开始，72°C 后切为 OPEN，下一秒 69°C 后切回 CLOSED。",
   "sections": [
     {
-      "heading": "组成和整体路径",
+      "heading": "温控系统的测量与控制单元",
       "kind": "concept",
       "claims": [
         {
@@ -37,7 +37,7 @@
       ]
     },
     {
-      "heading": "测量、比较与控制命令",
+      "heading": "温度采样与阈值判断",
       "kind": "mechanism",
       "claims": [
         {
@@ -71,7 +71,7 @@
       ]
     },
     {
-      "heading": "第一轮：72°C 后阀门打开",
+      "heading": "阀门开启条件｜第一轮读数 72°C",
       "kind": "example",
       "claims": [
         {
@@ -105,7 +105,7 @@
       ]
     },
     {
-      "heading": "第二轮：69°C 后阀门关闭",
+      "heading": "阀门关闭条件｜第二轮读数 69°C",
       "kind": "example",
       "claims": [
         {
@@ -139,7 +139,7 @@
       ]
     },
     {
-      "heading": "阀门如何应用控制命令",
+      "heading": "阀门状态切换｜OPEN 与 CLOSE 命令",
       "kind": "mechanism",
       "claims": [
         {

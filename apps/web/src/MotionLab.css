@@ -1,0 +1,45 @@
+.motion-lab{container:ml / inline-size;margin:18px 0;padding:clamp(12px,2vw,22px);border:1px solid #cedce7;border-radius:18px;background:#f6f9fc;color:#203755;font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.motion-lab button,.motion-lab select{background:white;padding:7px 11px;cursor:pointer;border-radius:8px;border:1px solid #cddae7;color:#325170;font-family:inherit;font-size:14px;line-height:1.55;font-weight:600}
+.motion-lab button:is(:hover,:focus-visible){outline:2px solid #9ed6cd}
+.motion-lab input{min-width:0;accent-color:#06776c;cursor:pointer;width:100%}
+.ml-head,.ml-control,.ml-legend,.ml-player,.ml-tabs{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.ml-head strong{font-size:19px;color:#163756}
+.ml-legend{justify-content:start;font-size:14px;margin-bottom:10px;gap:8px 20px}
+.ml-legend b:first-child{color:#006f65}
+.ml-legend b:nth-child(2){color:#aa461e}
+.ml-legend span{margin-left:auto;font-size:13px;color:#4b6481}
+.ml-tabs{gap:4px;background:#e7edf4;padding:4px;border-radius:11px;margin:16px 0}
+.motion-lab .ml-tabs button{flex:1;border:0;background:none;min-width:0;align-self:stretch;line-height:1.6}
+.motion-lab .ml-tabs button[aria-pressed=true]{background:white;color:#006459;box-shadow:0 2px 4px #20547515;font-weight:650}
+.ml-board{background:#fff;border:1px solid #dee6ef;border-radius:14px;padding:clamp(10px,2cqw,20px)}
+.ml-board small{color:#52667a;font-size:13px;display:block;margin-top:10px}
+.ml-pair{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:8px}
+.ml-pair>div{background:radial-gradient(#d9e6ef 0.8px,transparent 1px) 0 0/14px 14px,#f5f8fc;border-radius:12px;padding:10px 3px}
+.ml-pair>div+div{background-color:#eef8f5}
+.ml-pair svg{width:100%;max-width:234px;display:block;margin:auto}
+.ml-pair b{font:700 19px/1.4 Consolas,monospace}
+.ml-control{margin:14px 0;font-size:14px}
+.ml-control input,.ml-player input{flex:1}
+.ml-result{padding:11px 15px;border-radius:8px;background:#e6f5ef;color:#165f54}
+.ml-player{margin-top:16px;gap:10px}
+.ml-player button{display:flex;align-items:center;gap:6px;min-height:35px}
+.ml-player .ml-play{background:#0b685e;color:white;border-color:#0b685e}
+.ml-wiring{width:100%;display:block;max-height:255px}
+.ml-memory{height:11px;background:#e0e9f3;border-radius:6px;overflow:hidden}
+.ml-budget{padding:10px 0;position:relative}
+.ml-bars{height:66px;display:flex;background:#eff4f9;border-radius:9px;margin:6px 0 14px;overflow:hidden}
+.ml-bars i{display:grid;place-items:center;white-space:nowrap;overflow:hidden;background:repeating-linear-gradient(90deg,#ffffff22 0 1px,transparent 1px 12px),#15756d;color:white;font-style:normal;box-shadow:inset -2px 0 0 white}
+.ml-bars i:nth-child(2){background-color:#325886}
+.ml-bars i:last-child:nth-child(3){background-color:#aa4a21}
+.ml-budget:after{content:'';position:absolute;left:66.666%;top:38px;bottom:30px;border-left:2px dashed #c67938}
+.ml-budget-line{margin-left:65%;font-size:13px;color:#93491a}
+@container ml (max-width:490px){
+ .ml-head strong{font-size:17px}.ml-head button{font-size:12px}
+ .ml-tabs button{font-size:13px!important;padding:6px 2px!important}
+ .ml-legend span{margin-left:0;width:100%}
+ .ml-pair,.ml-result{font-size:13px}.ml-pair b{font-size:16px}
+ .ml-player{gap:5px}.ml-player button,.ml-player select{padding:7px;font-size:13px}
+ .ml-control{gap:6px}.ml-result{padding:9px}
+ .ml-wiring{min-height:95px}
+}
+@media print{.ml-player,.ml-control,.ml-head button{display:none}.motion-lab{break-inside:avoid}}

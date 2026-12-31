@@ -7,6 +7,7 @@ looked up from source segments. A schema alone cannot establish factual support.
 from copy import deepcopy
 
 from .notes_support import CLAIM_KINDS, SECTION_KINDS
+from .experiments import OPERATORS
 
 
 def _object(properties):
@@ -45,6 +46,9 @@ _NODE = _object({'id': _STRING, 'label': _GRAPH_LABEL, 'kind': _CLAIM_KIND, 'cla
 _EDGE = _object({'from': _STRING, 'to': _STRING, 'label': _EDGE_LABEL})
 _GROUP = _object({'id': _STRING, 'label': _GRAPH_LABEL, 'node_ids': _array(_STRING, 2)})
 _STEP = _object({'node_id': _STRING, 'action': _STRING, 'data': _STRING})
+_LAB = _object({'op': {'type': 'string', 'enum': list(OPERATORS)}, 'claim_id': _STRING,
+                'inputs': _array({'type': 'string', 'maxLength': 16}, 1, 5),
+                'expected': {'type': 'string', 'maxLength': 16}})
 
 
 def schema_for(kind='body'):
@@ -65,7 +69,7 @@ def schema_for(kind='body'):
     if kind in ('structure', 'process'):
         properties['groups'] = _array(_GROUP, 1 if kind == 'structure' else 0)
     if kind == 'process':
-        properties.update(example=_STRING, steps=_array(_STEP, 2, 10))
+        properties.update(example=_STRING, steps=_array(_STEP, 2, 10), experiments=_array(_LAB, 0, 3))
     # reason is empty on success. Empty specs plus a reason is a transparent
     # missing-evidence outcome, handled without discarding the body.
     return deepcopy(_object({'diagram_specs': _array(_object(properties), 0, 1), 'reason': _STRING}))
@@ -78,6 +82,12 @@ def output_format(kind='body'):
 def validate_structured_output(value, kind='body'):
     """Validate only the schema subset we generate; never coerce any value."""
     schema_value = value
+    if kind == 'process' and isinstance(value, dict) and isinstance(value.get('diagram_specs'), list):
+        # Older providers omit this optional enrichment. Validate the graph independently.
+        schema_value = deepcopy(value)
+        for spec in schema_value['diagram_specs']:
+            if isinstance(spec, dict):
+                spec.setdefault('experiments', [])
     # Older checkpoints and compatible providers may still return timestamps.
     # Treat them as legacy metadata. The source segment remains authoritative.
     if kind == 'body' and isinstance(value, dict):

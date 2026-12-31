@@ -1003,6 +1003,25 @@ def test_process_failure_keeps_body_and_only_rejects_current_figure(monkeypatch,
     assert result['sections'][0]['claims'][0]['text'] == SEGMENTS[0]['text']
 
 
+@pytest.mark.parametrize('strict', [True, False])
+def test_process_lab_recomputed_from_scoped_evidence_without_losing_the_graph(monkeypatch, strict):
+    body = valid_note()
+    body['sections'][1]['claims'][0]['text'] = '设读数 72，达到阈值 ≥ 70 就触发。'
+    lab = dict(op='threshold_ge.v1', inputs=['72', '70'], expected='1', claim_id='c2')
+    graph = dict(kind='process', title='阈值判断', groups=[], example='读数 72，阈值 70',
+                 nodes=[dict(id=k, label=t, kind='explanation', shape='process', claim_refs=['c2'])
+                        for k, t in [('read', '采集'), ('compare', '比较')]],
+                 edges=[{'from': 'read', 'to': 'compare', 'label': '传入读数'}],
+                 steps=[dict(node_id='read', action='采样', data='输入：当前信号 操作：读数 输出：72'),
+                        dict(node_id='compare', action='比较', data='输入：72 操作：比较阈值 70 输出：触发')],
+                 experiments=[dict(lab, expected='0'), dict(lab, op='script.v1', code='arbitrary'), lab])
+    calls = mock_model(monkeypatch, [body, dict(diagram_specs=[graph], reason='')])
+    result = notes.generate_note({}, SEGMENTS, dict(OPTIONS, diagrams=['process']), dict(SETTINGS, structured_output=strict))
+    assert len(calls) == 2
+    assert result['diagram_specs'][0]['status'] == 'ready'
+    assert result['diagram_specs'][0]['experiments'] == [lab]
+
+
 def test_markdown_claim_audit_keeps_review_detail_out_of_reading_path():
     source = dict(SEGMENTS[0], source_kind='local_asr')
     note = valid_note(source)

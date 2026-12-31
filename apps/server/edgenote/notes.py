@@ -15,6 +15,7 @@ import urllib.parse
 import urllib.request
 
 from .notes_support import DIAGRAM_SYSTEM_PROMPT, EDITORIAL_PROMPT, KIND_LABELS, SECTION_KINDS, SYSTEM_PROMPT, compact_json, validate_diagram_specs, validate_note, validate_segments
+from .experiments import verified_experiments
 from .note_contract import INSTRUCTIONS, VERSION, revision
 from .notes_transport import TransportCancelled, request_json
 from .notes_schema import output_format, validate_structured_output
@@ -242,7 +243,12 @@ def _call_model(config, instruction, data, segment_map, final, cancelled, size_l
             note = _post(attempt_config, prompt, cancelled, progress)
             # The wire format is negotiable. The local contract is shared by
             # strict, JSON-only and plain-prompt providers.
-            validate_structured_output(note, config.get('schema_kind', 'body'))
+            stage = config.get('schema_kind', 'body')
+            if stage == 'process' and isinstance(note, dict) and isinstance(note.get('diagram_specs'), list):
+                for spec in note['diagram_specs']:
+                    if isinstance(spec, dict) and 'experiments' in spec:
+                        spec['experiments'] = verified_experiments(spec['experiments'], data['sections'])
+            validate_structured_output(note, stage)
             if validator is not None:
                 validator(note)
             else:
@@ -728,8 +734,13 @@ def _diagram_input(body, budget, kind='mindmap'):
                  'analogy': 1, 'unresolved': 0}.get(claim.get('kind', 'detail'), 0)
         score += 3 if claim.get('evidence') else 0
         score += min(2, len(claim.get('segment_ids', [])))
-        if re.search(r'\d|输入|输出|结果|命中|分支', claim.get('text', ''), re.I):
+        text = claim.get('text', '')
+        if re.search(r'\d|输入|输出|结果|命中|分支', text, re.I):
             score += 2
+        if kind == 'process' and claim.get('kind') in ('source_claim', 'explanation', 'inference'):
+            # Favor a complete worked transition over isolated numbers in a long lecture.
+            if len(re.findall(r'\d+(?:\.\d+)?', text)) >= 2 and re.search(r'→|=|得到|写回|变为|替换|合并', text):
+                score += 4
         return score
 
     ranked = {id(section): sorted(section.get('claims', []),
@@ -743,7 +754,8 @@ def _diagram_input(body, budget, kind='mindmap'):
             return (relevance.get(section.get('kind', 'detail'), 0), specificity, supported)
 
         candidates.sort(key=example_score, reverse=True)
-    if len(candidates) > topic_limit:
+        candidates = candidates[:topic_limit]
+    elif len(candidates) > topic_limit:
         positions = [round(index * (len(candidates) - 1) / (topic_limit - 1))
                      for index in range(topic_limit)]
         candidates = [candidates[index] for index in dict.fromkeys(positions)]
@@ -801,6 +813,8 @@ def validate_generated_diagram(value, kind, catalog):
     if value['reason'].strip():
         raise ValueError('图示生成成功时 reason 必须为空字符串')
     claims = {c['claim_id']: c for section in catalog['sections'] for c in section['claims']}
+    if kind == 'process' and isinstance(specs[0], dict) and 'experiments' in specs[0]:
+        specs[0]['experiments'] = verified_experiments(specs[0]['experiments'], catalog['sections'])
     validate_diagram_specs(specs, claims.keys())
     spec = specs[0]
     _check_prose('title', spec['title'])

@@ -8,7 +8,7 @@ const logits = [10,7,12,10,15,18,16,14];
 
 export function hasPoem(job:Job) {
   return job.status==='ready' && (job.id==='library-flash' || job.source?.bvid==='BV1irPTzGEhG')
-    && job.markdown.includes('固定两块分数为') && job.markdown.includes('在线 softmax')
+    && /(?:固定|设)两块分数为/.test(job.markdown) && job.markdown.includes('在线 softmax')
     && job.segments.some(s=>s.segment_id==='s0094' && s.start_ms===328040);
 }
 

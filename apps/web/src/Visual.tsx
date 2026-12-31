@@ -123,9 +123,9 @@ function NodeInspector({ node, graph, job, onSegment, select }: { node: GraphNod
     if (!from || !to) return null;
     return <div className="vf-route" key={edge.from + edge.to + index}>
       <button type="button" className={'vf-route-node ' + (direction === 'output' ? 'selected' : '')} onClick={() => select(from.id)}>{from.label}</button>
-      <div className={'vf-route-relation ' + (direction === 'input' ? 'incoming' : 'outgoing')}>
+      <button type="button" onClick={()=>select(direction==='input'?from.id:to.id)} className={'vf-route-relation ' + (direction === 'input' ? 'incoming' : 'outgoing')}>
         <span>{edge.label}</span><i aria-hidden="true">→</i>
-      </div>
+      </button>
       <button type="button" className={'vf-route-node ' + (direction === 'input' ? 'selected' : '')} onClick={() => select(to.id)}>{to.label}</button>
     </div>;
   }
@@ -145,12 +145,14 @@ function NodeInspector({ node, graph, job, onSegment, select }: { node: GraphNod
         {outgoing.length ? outgoing.map((edge, i) => route(edge, 'output', i)) : <p className="vf-no-route">没有后续关系</p>}
       </section>
     </div>
-    <section className="vf-source-panel"><span className="vf-kicker">来源依据</span><SourceLinks claims={claims} job={job} onSegment={onSegment}/></section>
+    <details className="vf-source-panel"><summary className="vf-kicker">查看依据 · {claims.length} 条</summary><SourceLinks claims={claims} job={job} onSegment={onSegment}/></details>
   </div>;
 }
 
 function GraphExplorer({ graph, job, overview, onSegment }: { graph: GraphData; job: Job; overview: ReactNode; onSegment?: (id: string) => void }) {
   const [selected, setSelected] = useState(graph.nodes[0]?.id || '');
+  const [focus,setFocus]=useState(()=>typeof window!=='undefined'&&window.innerWidth<720);
+  const follow=(id:string)=>{setSelected(id);setFocus(true)};
   const selectId = useId();
   useEffect(() => {
     if (!graph.nodes.some(node => node.id === selected)) setSelected(graph.nodes[0]?.id || '');
@@ -158,18 +160,26 @@ function GraphExplorer({ graph, job, overview, onSegment }: { graph: GraphData; 
   const node = graph.nodes.find(item => item.id === selected) || graph.nodes[0];
   const index = Math.max(0, graph.nodes.findIndex(item => item.id === node.id));
   return <div className="vf-graph-explorer">
-    <div className="vf-overview">
-      <div className="vf-overview-heading"><span>全图概览</span><span>原始结构 · 可放大查看</span></div>
+    <div className="map-actions">
+      <button aria-pressed={!focus} onClick={()=>setFocus(false)}>全图概览</button>
+      <button aria-pressed={focus} onClick={()=>setFocus(true)}>沿节点探索</button>
+      <span className="vf-mode-hint">{focus?'选中关系或节点，沿着数据前进':'静态原图 · 点击放大'}</span>
+    </div>
+    <div hidden={focus} className="vf-overview">
       <div className="vf-overview-media">{overview}</div>
     </div>
+    <div hidden={!focus}>
     <div className="vf-explore-bar">
       <label htmlFor={selectId}>查看图中单元</label>
-      <select id={selectId} value={node.id} onChange={event => setSelected(event.target.value)}>
+      <select id={selectId} value={node.id} onChange={event => follow(event.target.value)}>
         {graph.nodes.map((item, i) => <option key={item.id} value={item.id}>{String(i + 1).padStart(2,'0')}　{item.label}</option>)}
       </select>
       <span className="vf-explore-count">{index + 1} / {graph.nodes.length}</span>
     </div>
-    <NodeInspector node={node} graph={graph} job={job} onSegment={onSegment} select={setSelected}/>
+    <NodeInspector key={node.id} node={node} graph={graph} job={job} onSegment={onSegment} select={follow}/>
+    </div>
+    <div className="vf-pick" aria-label="选择起点">{graph.nodes.map((n,i)=>
+      <button key={n.id} aria-pressed={focus&&n===node} onClick={()=>follow(n.id)}>{i+1}　{n.label}</button>)}</div>
   </div>;
 }
 

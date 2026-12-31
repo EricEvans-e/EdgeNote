@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { MergeCover, hasBpeLab } from './BpeLab';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUp, BookOpen, ExternalLink, X } from 'lucide-react';
 import { formatTime, originalVideoLink } from './input';
 import type { Job } from './types';
@@ -7,8 +8,6 @@ import { Walkthrough, hasWalkthrough } from './Walkthrough';
 
 import { Artwork } from './Artwork';
 import { Atlas, SceneStrip, scenes } from './Atlas';
-import { VerseLab } from './VerseLab';
-import { hasPoem } from './poemAttention';
 import { Overlay } from './Overlay';
 
 export function Evidence({job,id,close}:{job:Job;id:string;close:()=>void}) {
@@ -39,7 +38,9 @@ export function Evidence({job,id,close}:{job:Job;id:string;close:()=>void}) {
 export function Reader({job,images,onIllustrate}:{job:Job;images?:Record<string,string>;onIllustrate?:(heading:string)=>void}) {
   const [evidence,setEvidence] = useState('');
   const [size,setSize] = useState(17);
-  const motion = hasWalkthrough(job);
+  const bpe = hasBpeLab(job);
+  const motion = useMemo(()=>!bpe && hasWalkthrough(job)
+    ? <div id="walkthrough"><Walkthrough job={job} onSegment={setEvidence}/></div> : undefined,[job,bpe]);
   const items=scenes(job);
   const [scene,select] = useState('');
   const steps = job.segments;
@@ -49,6 +50,14 @@ export function Reader({job,images,onIllustrate}:{job:Job;images?:Record<string,
     if (target) requestAnimationFrame(()=>document.getElementById(target)?.scrollIntoView({block:'start'}));
   };
   const article = useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    // The archive is loaded after initial navigation, past the browser's native fragment jump.
+    if(!/^#(?:lab-|note-section-)/.test(location.hash))return;
+    const target=document.getElementById(location.hash.slice(1));
+    if(!target||!article.current?.contains(target))return;
+    const frame=requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'instant'}));
+    return ()=>cancelAnimationFrame(frame);
+  },[job.id,job.revision]);
   const title = job.markdown.match(/^#\s+(.+)$/m)?.[1] || job.title;
   const content = job.markdown.replace(/\[V (\d\d):(\d\d)–(\d\d):(\d\d)([^\]]*)\](?!\()/g,
       (whole,m,s,endM,endS,extra)=>{
@@ -73,25 +82,37 @@ export function Reader({job,images,onIllustrate}:{job:Job;images?:Record<string,
   useEffect(()=>{
     const node=article.current!;
 
-    const links=[...node.querySelectorAll<HTMLAnchorElement>('.note-toc a')];
+    const list=node.querySelector<HTMLOListElement>('.note-toc details > ol');
+    const links=list ? [...list.querySelectorAll<HTMLAnchorElement>('a')] : [];
     const headings = links.map(link=>document.getElementById(link.hash.slice(1))).filter((h): h is HTMLElement=>Boolean(h));
     const positions = () => {
       const rect=node.getBoundingClientRect();
       if (measure.current) measure.current.style.width = Math.max(0,Math.min(100,100*(130-rect.top)/Math.max(1, rect.height-window.innerHeight+130)))+'%';
+      // Headings land 35px from the top. A chapter can be immediately followed
+      // by its first subheading, so keep the activation band close to that edge.
       let current = headings[0];
-      for (const h of headings) { if(h.getBoundingClientRect().top > 170) break; current = h; }
+      for (const h of headings) { if(h.getBoundingClientRect().top > 52) break; current = h; }
+      if (window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-1) {
+        const target=headings.find(h=>'#'+h.id===location.hash);
+        if (target && target.getBoundingClientRect().top>=0) current=target;
+      }
       for(const a of links) {
         const active = a.hash==='#'+current?.id;
         if (active && !a.classList.contains('current')) {
-          const list = a.closest('ol');
-          if(list && (a.offsetTop<list.scrollTop || a.offsetTop>list.scrollTop+list.clientHeight-50)) list.scrollTop = Math.max(0,a.offsetTop-60);
+          if(list && list.clientHeight && (a.offsetTop<list.scrollTop || a.offsetTop+a.offsetHeight>list.scrollTop+list.clientHeight)) list.scrollTop = Math.max(0,a.offsetTop-60);
+          a.setAttribute('aria-current','location');
         }
+        if(!active && a.classList.contains('current')) a.removeAttribute('aria-current');
         a.classList.toggle('current',active);
       }
     };
     positions();
     window.addEventListener('scroll',positions,{passive:true});
-    return ()=>window.removeEventListener('scroll',positions);
+    window.addEventListener('hashchange',positions);
+    return ()=>{
+      window.removeEventListener('scroll',positions);
+      window.removeEventListener('hashchange',positions);
+    };
   },[content]);
   return <div className="reader" ref={article} style={{'--reading-size':size+'px'} as React.CSSProperties}>
     <div ref={measure} className="reading-progress"/>
@@ -100,7 +121,7 @@ export function Reader({job,images,onIllustrate}:{job:Job;images?:Record<string,
     </Overlay>}
     <MarkdownView intro={<div className="reader-opening">
     <header className="reader-intro">
-      <div className="chapter-cover">
+      <div className={'chapter-cover'+(bpe?' with-merge':'')}>
         <div>
           <div className="reader-meta">
             <span>{job.source?.author || '作者未知'}</span>
@@ -110,7 +131,7 @@ export function Reader({job,images,onIllustrate}:{job:Job;images?:Record<string,
           <h1>{title.replace(/？(?=从)/,'？\n').replace('｜','\n')}</h1>
           {job.manual_edited && images && <small>人工修订 · 引用待核对</small>}
         </div>
-        <Artwork kind={job.source?.bvid==='BV1kRUFzLEqH'?'matrix':job.source?.bvid==='BV1buxDzzE9P'?'bridge':job.id==='library-cpu'?'cpu':job.id==='library-flash'?'flash':'notes'}/>
+        {bpe?<MergeCover/>:<Artwork kind={job.source?.bvid==='BV1kRUFzLEqH'?'matrix':job.source?.bvid==='BV1buxDzzE9P'?'bridge':job.id==='library-cpu'?'cpu':job.id==='library-flash'?'flash':'notes'}/>}
       </div>
       <div className="reading-commands">
         <SceneStrip items={items} open={select}/>
@@ -123,10 +144,9 @@ export function Reader({job,images,onIllustrate}:{job:Job;images?:Record<string,
       {job.id==='library-flash' && <details className="coverage-summary"><summary>来源与抽查范围</summary>{job.markdown.match(/^> 来源：(.+)$/m)?.[1]}</details>}
       {autoTranscriptCount>0 && <details className="transcription-review"><summary>自动语音转写 · {autoTranscriptCount} 段，术语待核对</summary><p>数字和专业词可能有识别误差。点击正文中的时间可核对上下文，也可以从标题旁打开全部来源片段。</p></details>}
     </header>
-    {hasPoem(job) && <div id="verse-lab"><VerseLab onSegment={setEvidence}/></div>}
     </div>} onScene={select} article={job} jobId={job.id} markdown={content} diagrams={job.diagrams} revision={job.revision}
       onSegment={setEvidence} originalAssets={job.original_assets} images={images} reading onIllustrate={onIllustrate}
-      motion={motion ? <div id="walkthrough">{!scene && <Walkthrough job={job} onSegment={setEvidence}/>}</div> : undefined}/>
+      motion={motion}/>
     <button type="button" className="back-top" onClick={()=>article.current?.scrollIntoView({block:'start'})}><ArrowUp size={16}/> 回到开头</button>
     {evidence && <Evidence id={evidence} job={job} close={()=>setEvidence('')}/>}
   </div>;

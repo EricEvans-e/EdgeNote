@@ -1,9 +1,11 @@
-import {useId, useEffect, useMemo, useState, type ComponentProps} from 'react';
+import {useId, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps} from 'react';
 import {ArrowRight, Pause, Play, RotateCcw} from 'lucide-react';
 import { parseMindmap, MINDMAP_BRANCH_COLORS, type Branch, } from '../scripts/mindmap-layout.mjs';
 import {VisualFigure} from './Visual';
 
-type Props = ComponentProps<typeof VisualFigure>;
+type Props = ComponentProps<typeof VisualFigure> & {
+  destination?:(refs:string[])=>{heading?:string;id?:string;lab?:string};
+};
 const scan = [
   ['固定 Q 行','从显存中取一组查询行，在片上复用。同一组查询行要依次读完所有键值块。'],
   ['读入 K、V','只装入当前需要的键和值。其余块留在显存，等待后续迭代。'],
@@ -81,31 +83,80 @@ function MapSide({branches,all,focus}:{branches:Branch[];all:Branch[];focus:(bra
   )}</div>
 }
 
+function BranchCanvas({tree,focus}:{tree:Branch;focus:(node:Branch)=>void}){
+  const host=useRef<HTMLDivElement>(null);
+  const [context,...topic]=tree.label.split(/\s+·\s+/);
+  const [links,draw]=useState<{d:string;color:string;x:number;y:number}[]>([]);
+  const mid=Math.ceil(tree.children.length/2);
+  useLayoutEffect(()=>{
+    const board=host.current!;
+    const hub=board.querySelector('.map-hub strong')!;
+    const limbs=Array.from(board.querySelectorAll<HTMLElement>('.limb'));
+    function measure(){
+      const box=board.getBoundingClientRect(),center=hub.getBoundingClientRect();
+      if(box.width<651){draw([]);return}
+      draw(limbs.map((limb,i)=>{
+        const p=limb.getBoundingClientRect();
+        const x=(i<mid?p.right:p.left)-box.left,y=p.top+p.height/2-box.top;
+        const cx=center.left+center.width/2-box.left,cy=center.top+center.height/2-box.top;
+        const bend=x+(cx-x)*.46;
+        return {d:'M'+cx+' '+cy+' C'+bend+' '+cy+' '+bend+' '+y+' '+x+' '+y,x,y,color:limb.style.getPropertyValue('--tone')};
+      }));
+    }
+    const watcher=new ResizeObserver(measure);
+    [board,hub,...limbs].forEach(el=>watcher.observe(el));
+    measure();
+    return ()=>watcher.disconnect();
+  },[tree]);
+  return <div ref={host} className={'map-layout'+(mid===tree.children.length?' isolated':'')}>
+    <svg className="map-wires" aria-hidden="true">{links.map(({d,color,x,y},i)=>
+      <g key={i}><path d={d} fill="none" stroke={color} strokeWidth="2" opacity=".7"/><circle cx={x} cy={y} r="4" fill={color}/></g>)}</svg>
+    <MapSide all={tree.children} branches={tree.children.slice(0,mid)} focus={focus}/>
+    <div className="map-hub"><strong>{topic.length?<><span>{context}</span>{topic.join(' · ')}</>:tree.label}</strong></div>
+    {mid<tree.children.length&&<MapSide all={tree.children} branches={tree.children.slice(mid)} focus={focus}/>}
+  </div>;
+}
+
 function MapStage(props:Props) {
   const tree=useMemo(()=>{try{return parseMindmap(props.diagram.source)}catch{return null}},[props.diagram.source]);
   const [focus,setFocus]=useState<Branch|null>(null);
   const [detail,setDetail]=useState(false);
-  const [browse,setBrowse]=useState(false);
+  const [poster,setPoster]=useState(false);
   if (!tree?.children.length)return <VisualFigure {...props}/>;
-  const mid=Math.ceil(tree.children.length/2);
-  const showOverview=!focus&&!browse;
-  const branches=focus?[focus]:tree.children;
+  const spec=props.diagram.manual_edited||(props.job.body_edited??props.job.manual_edited)?undefined:
+    props.job.note?.diagram_specs?.find(s=>s.kind==='mindmap');
+  const branchDetail=(node:Branch)=>{
+    const refs=spec?.nodes.find(n=>n.id===node.id||n.label===node.label)?.claim_refs??[];
+    const destination=props.destination?.(refs);
+    const parent=props.destination?.(spec?.nodes.find(n=>n.id===focus?.id)?.claim_refs??[]);
+    const duplicate=node.id!==focus?.id&&parent?.id===destination?.id;
+    const claim=props.job.note?.sections?.flatMap(s=>s.claims).find(c=>refs.includes(c.claim_id));
+    const source=claim?.segment_ids.find(id=>props.job.segments.some(s=>s.segment_id===id));
+    return <div className="map-stop" key={node.id}>
+      <strong>{node.label}</strong>
+      {claim&&claim.text!==node.label&&<span>{claim.text}</span>}
+      {node.children.map(c=><span key={c.id}>{c.label}</span>)}
+      <div>
+        {!duplicate&&destination?.id&&<a href={'#'+destination.id}>读正文 · {destination.heading} ↘</a>}
+        {!duplicate&&destination?.lab&&<a href={'#'+destination.lab}>进入实验 ↘</a>}
+        {source&&props.onSegment&&<button onClick={()=>props.onSegment?.(source)}>查看出处 ↗</button>}
+      </div>
+    </div>
+  };
   return <section className="mind-canvas">
     <div className="map-actions">
-      <button aria-pressed={!detail&&showOverview} onClick={()=>{setDetail(false);setFocus(null);setBrowse(false)}}>知识全景</button>
-      <button aria-pressed={!detail&&browse} onClick={()=>{setDetail(false);setFocus(null);setBrowse(true)}}>分支聚焦</button>
-      <button aria-pressed={detail} onClick={()=>{setDetail(true);setFocus(null)}}>逐层探索</button>
-      {focus && <button aria-pressed onClick={()=>setFocus(null)}>{focus.label}　×</button>}
+      <button aria-pressed={!detail&&!poster&&!focus} onClick={()=>{setDetail(false);setFocus(null);setPoster(false)}}>知识全景</button>
+      <button aria-pressed={detail} onClick={()=>{setDetail(true);setFocus(null);setPoster(false)}}>逐层探索</button>
+      <button aria-pressed={poster} onClick={()=>{setDetail(false);setFocus(null);setPoster(true)}}>原始导图</button>
+      {focus&&<button aria-pressed onClick={()=>setFocus(null)}>{focus.label}　×</button>}
     </div>
-    {detail?<VisualFigure {...props}/>:<>
-      {showOverview && <div className="map-deluxe">{props.overview}</div>}
-      <div className={'map-layout'+(focus || mid===branches.length?' isolated':'')}>
-        <MapSide all={tree.children} branches={branches.slice(0,mid)} focus={node=>{setBrowse(true);setFocus(focus?null:node)}}/>
-        <div className="map-hub"><strong>{tree.label}</strong></div>
-        {mid<branches.length && <MapSide all={tree.children} branches={branches.slice(mid)} focus={node=>{setBrowse(true);setFocus(node)}}/>}
-      </div>
-      {!showOverview && <details className="vf-original"><summary>查看原始导图</summary>{props.overview}</details>}
-    </>}
+    {detail?<VisualFigure {...props}/>:poster?<div className="map-deluxe">{props.overview}</div>:focus?
+      <div className="map-zoom">
+        <div className="map-actions">{tree.children.map((branch,i)=><button key={branch.id} aria-pressed={branch===focus} onClick={()=>setFocus(branch)}>{i+1} · {branch.label}</button>)}</div>
+        {branchDetail({...focus,children:[]})}
+        {focus.children.map(branchDetail)}
+      </div>:
+      <BranchCanvas tree={tree} focus={setFocus}/>}
   </section>
 }
 

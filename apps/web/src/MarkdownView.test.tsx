@@ -3,6 +3,24 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MarkdownView } from './MarkdownView';
 
 describe('不可信笔记内容的预览', () => {
+  it('导航按知识点和子节组织，正文保留完整问题，隐藏的图示不改变跳转位置', () => {
+    const markdown = '## 04　RoPE 旋转位置编码｜同移为何保持点积？\n\n### 二维旋转矩阵｜如何计算坐标？\n\n### 旋转对照图\n\n### 多频配对\n\n## KV 缓存与 GQA';
+    const html = renderToStaticMarkup(<MarkdownView reading jobId="job-1" markdown={markdown}
+      diagrams={[{id:'process',kind:'process',title:'旋转对照图',filename:'图.mmd',source:'',status:'ready'}]}/>);
+    const nav = html.split('</nav>')[0];
+    expect(nav).toContain('>RoPE 旋转位置编码</span>');
+    expect(nav).toContain('</a><ol><li><a href="#note-section-2"');
+    expect(nav).not.toContain('href="#note-section-3"');
+    expect(nav).toContain('href="#note-section-4"');
+    expect(nav).toContain('</ol></li><li><a href="#note-section-5"');
+    expect(html).toContain('id="note-section-2">二维旋转矩阵｜如何计算坐标？</h3>');
+  });
+  it('同级同名保留区分条件，普通冒号与数字不截断', () => {
+    const markdown = '## 阀门｜开启\n\n## 阀门｜关闭\n\n## 32 个头：训练成本';
+    const html = renderToStaticMarkup(<MarkdownView reading jobId="job-1" markdown={markdown} diagrams={[]}/>);
+    const nav = html.split('</nav>')[0];
+    for (const name of ['阀门｜开启','阀门｜关闭','32 个头：训练成本']) expect(nav).toContain('>'+name+'</span>');
+  });
   it('阅读页移除转写审计块，独立展示仍保留原始证据', () => {
     const markdown = '## 例子\n\n观点（[s0001 · 00:00.000—00:01.000](#s0001)）\n\n> 转写待复核：依据自动语音转写，术语未人工校对\n\n> 字幕原文（s0001）：原始识别文字';
     const reading = renderToStaticMarkup(<MarkdownView jobId="job-1" markdown={markdown} diagrams={[]} reading onSegment={() => {}} />);

@@ -79,11 +79,15 @@
 .cover .artwork {width:50%;position:absolute;right:-3%;transition:transform .32s;}
 .cover:hover .artwork {transform:scale(1.08);}
 .studio .recent-jobs {background:white;margin:14px 0 0;border:1px solid var(--line);border-radius:16px;display:block;overflow:hidden;max-height:none;}
-.studio .recent-jobs button {width:100%;border-radius:0;display:flex;align-items:center;gap:14px;padding:17px 22px;font-size:13px;color:#687593;}
+.studio .recent-jobs button {width:100%;border:0;background:transparent;border-radius:0;display:flex;align-items:center;gap:14px;padding:17px 22px;font-size:13px;color:#687593;}
 .studio .recent-jobs button+button {border-top:1px solid #edf0f9;}
 .studio .recent-jobs button:hover {background:#f9f9ff;}
 .studio .recent-jobs strong {font-size:14px;flex:1;min-width:0;text-align:left;font-weight:500;max-width:none;color:var(--ink);}
 .studio .recent-jobs span[data-state=ready] {color:#177c66;}
+.archive-hits {padding:16px 20px;background:#f8f9ff;border-block:1px solid var(--line);}
+.archive-hits .section-row {font-size:13px;color:#516183;}
+.studio .archive-hits .recent-jobs {margin-top:9px;border-radius:10px;}
+.studio .archive-hits .recent-jobs button {padding:12px 15px;}
 .studio .recent-jobs span[data-state=failed] {color:#c25728;}
 .library-entry {display:flex;align-items:center;width:100%;gap:25px;border-top:1px solid var(--line);padding:25px 8px;text-align:left;}
 .library-entry:hover {background:white;}

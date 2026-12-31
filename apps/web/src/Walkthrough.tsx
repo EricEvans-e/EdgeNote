@@ -33,16 +33,16 @@ const gpuSteps:Step[]=[
 
 function sourceFor(job:Job,kind:'flash'|'gpu'):string|undefined{
   const markdown=job.markdown||'';
-  if(kind==='flash'&&job.id==='library-flash'&&markdown.includes('固定两块分数为')&&markdown.includes('10.375/1.875 = 83/15'))return's0384';
-  if(kind==='gpu'&&job.id==='library-cpu'&&markdown.includes('输入 3、12、5、20')&&markdown.includes('17、25')&&markdown.includes('6、8')){
+  if(kind==='flash'&&job.id==='library-flash'&&/(?:固定|设)两块分数为/.test(markdown)&&markdown.includes('10.375/1.875 = 83/15'))return's0384';
+  if(kind==='gpu'&&job.id==='library-cpu'&&/(?:输入|分别读到) 3、12、5、20/.test(markdown)&&markdown.includes('17、25')&&markdown.includes('6、8')){
     return job.segments.find(s=>s.segment_id==='s0066' && s.start_ms>=140000 && s.start_ms<=223000)?.segment_id;
   }
   const segmentIds=job.segments.map(s=>s.segment_id);
-  if(kind==='flash'&&markdown.includes('固定两块分数为')&&markdown.includes('83/15')){
+  if(kind==='flash'&&/(?:固定|设)两块分数为/.test(markdown)&&markdown.includes('83/15')){
     const id=markdown.match(/\[(s\d+)\s*[·•]\s*20:06\.670—22:43\.880\]/)?.[1];
     return id&&segmentIds.includes(id)?id:undefined;
   }
-  if(kind==='gpu'&&markdown.includes('输入 3、12、5、20')&&markdown.includes('a 大于 10')){
+  if(kind==='gpu'&&/(?:输入|分别读到) 3、12、5、20/.test(markdown)&&markdown.includes('a 大于 10')){
     const start=markdown.indexOf('## 04'),end=markdown.indexOf('## 05');
     const section=markdown.slice(start,end>0?end:undefined);
     return [...section.matchAll(/\[(s\d+)\s*[·•]/g)].map(item=>item[1]).find(id=>segmentIds.includes(id));
@@ -65,13 +65,11 @@ function processModel(job:Job,spec:Spec):Model|undefined{
   if(!Array.isArray(spec.steps)||spec.steps.length<2)return undefined;
   const nodes=(spec.nodes||[]).map(n=>({id:n.id,label:n.label,claim_refs:n.claim_refs}));
   const edges=(spec.edges||[]).filter(e=>nodes.some(n=>n.id===e.from)&&nodes.some(n=>n.id===e.to));
+  const byClaim=new Map(job.note?.sections?.flatMap(s=>s.claims.map(c=>[c.claim_id,c] as const)));
+  const ids=new Set(job.segments.map(s=>s.segment_id));
   const steps=spec.steps.map((item,index)=>{
     const node=nodes.find(n=>n.id===item.node_id);
-    const claims=job.note?.sections?.flatMap(section=>section.claims||[])||[];
-    const sourceId=claims
-      .filter(claim=>node?.claim_refs?.includes(claim.claim_id))
-      .flatMap(claim=>claim.segment_ids||[])
-      .find(id=>job.segments.some(segment=>segment.segment_id===id));
+    const sourceId=node?.claim_refs?.flatMap(ref=>byClaim.get(ref)?.segment_ids??[]).find(id=>ids.has(id));
     const transition=typeof item.data==='string'?parseProcessTransition(item.data):undefined;
     return {title:item.action||node?.label||('过程 '+(index+1)),explanation:item.data||'当前步骤没有可显示的过程说明。',stage:index,nodeId:item.node_id,sourceId,...transition};
   });
@@ -87,10 +85,11 @@ function resolve(job:Job):Model|undefined{
   const gpu=sourceFor(job,'gpu');
   if(gpu&&(job.markdown||'').includes('a 大于 10'))return {kind:'gpu',title:'GPU 条件分支 · 线程数据演示',eyebrow:'四个输入 · 两条条件路径',context:'输入 [3, 12, 5, 20]，条件 a > 10。',steps:gpuSteps.map(s=>({...s,sourceId:gpu}))};
   if((job.body_edited??job.manual_edited)||job.diagrams.some(d=>d.kind==='process'&&d.manual_edited))return undefined;
-  const spec=job.note?.diagram_specs?.find(item=>item.kind==='process'&&Array.isArray((item as Spec).steps));
+  const spec=job.note?.diagram_specs?.find(item=>item.kind==='process'&&item.status!=='failed'&&Array.isArray((item as Spec).steps));
   return spec?processModel(job,spec as Spec):undefined;
 }
 export function hasWalkthrough(job:Job){return Boolean(resolve(job));}
+export function storyboard(job:Job){return resolve(job)?.steps??[]}
 export function flashStateAt(index:number){
   const states=[
     {m:'ln 2',l:'1.500',u:'3.500'},
@@ -168,13 +167,17 @@ function GpuScene({stage}:{stage:number}){
 
 function normalizeState(value:string){return value.trim().replace(/\s+/g,' ').toLocaleLowerCase();}
 
-function ProcessScene({model,index,revealed,revealedSteps,onReveal,onSegment}:{model:Model;index:number;revealed:boolean;revealedSteps:Set<number>;onReveal:()=>void;onSegment?:(id:string)=>void}){
+function ProcessScene({model,index,revealed,revealedSteps,onReveal,onSegment,prediction,predict}:{model:Model;index:number;revealed:boolean;revealedSteps:Set<number>;onReveal:()=>void;onSegment?:(id:string)=>void;prediction:string;predict:(value:string)=>void}){
   const step=model.steps[index],previous=model.steps[index-1];
   const transition=model.edges?.find(edge=>edge.from===previous?.nodeId&&edge.to===step.nodeId);
   const carriesState=Boolean(previous?.output&&step.input&&normalizeState(previous.output)===normalizeState(step.input));
   const continuity=Boolean(transition&&carriesState&&revealedSteps.has(index-1));
   const linkedEdges=model.edges?.filter(edge=>edge.from===step.nodeId||edge.to===step.nodeId)||[];
   const structured=Boolean(step.input&&step.operation&&step.output);
+  const parts=step.output?.split(/([，,；;。])/);
+  const retained=new Set(step.input?.split(/[，,；;。]/).map(normalizeState));
+  const transfer=parts?.some((s,i)=>i%2===0&&s.trim()&&retained.has(normalizeState(s)))&&
+    parts.some((s,i)=>i%2===0&&s.trim()&&!retained.has(normalizeState(s)));
   return <div className="walkthrough-process">
     {structured?<>
       {continuity&&<div className="process-continuity" aria-label="与已查看的前一步相连">
@@ -187,7 +190,12 @@ function ProcessScene({model,index,revealed,revealedSteps,onReveal,onSegment}:{m
         <div className="process-connector"><span>预测输出</span><i>→</i></div>
         <div className="process-result" aria-live="polite">
           <span>输出</span>
-          {revealed?<strong>{step.output}</strong>:<><p>先根据输入和操作预测结果。</p><button type="button" aria-expanded={false} onClick={onReveal}>揭晓本步输出</button></>}
+          {revealed?<><strong>{transfer?parts?.map((s,i)=>i%2||retained.has(normalizeState(s))?s:<mark key={i}>{s}</mark>):step.output}</strong>
+            {transfer&&<small>高亮本步新写入的内容</small>}
+            {prediction.trim()&&<small>你的预测：{prediction}</small>}</>:<>
+            <input aria-label="预测本步输出" maxLength={120} placeholder="先写下预测（可选）" value={prediction} onChange={e=>predict(e.target.value)}
+              onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing)onReveal()}}/>
+            <button type="button" aria-expanded={false} onClick={onReveal}>揭晓本步输出</button></>}
         </div>
       </div>
     </>:<div className="process-legacy">
@@ -203,12 +211,15 @@ function ProcessCard({label,value,tone,active=false}:{label:string;value:string;
   return <div className={'process-card process-card-'+tone+(active?' is-active':'')}><small>{label}</small><strong>{value}</strong></div>;
 }
 
-export function Walkthrough({job,onSegment}:{job:Job;onSegment?:(id:string)=>void}){
+export function Walkthrough({job,onSegment,initialStep=0}:{job:Job;onSegment?:(id:string)=>void;initialStep?:number}){
   const model=useMemo(()=>resolve(job),[job]);
   const [index,setIndex]=useState(0),[playing,setPlaying]=useState(false);
   const [revealedSteps,setRevealedSteps]=useState<Set<number>>(()=>new Set());
+  const [predictions,setPredictions]=useState<Record<number,string>>({});
   const activeStepRef=useRef<HTMLButtonElement>(null);
-  useEffect(()=>{setIndex(0);setPlaying(false);setRevealedSteps(new Set());},[job.id,job.revision,model?.kind]);
+  const [speed,pace]=useState(1);
+  useEffect(()=>{setIndex(0);setPlaying(false);setRevealedSteps(new Set());setPredictions({})},[job.id,job.revision,model?.kind]);
+  useEffect(()=>{setPlaying(false);setIndex(Math.min(initialStep,Math.max(0,(model?.steps.length??1)-1)))},[initialStep,model?.steps.length]);
   useEffect(()=>{
     const button=activeStepRef.current;
     const strip=button?.parentElement;
@@ -224,12 +235,12 @@ export function Walkthrough({job,onSegment}:{job:Job;onSegment?:(id:string)=>voi
       if(shouldReveal){setRevealedSteps(current=>new Set(current).add(index));return;}
       if(index>=model.steps.length-1){setPlaying(false);return;}
       setIndex(index+1);
-    },3600);
+    },Math.min(8500,Math.max(3600,(step.operation||step.explanation).length*120))/speed);
     return()=>window.clearTimeout(timer);
-  },[playing,model,index,revealedSteps]);
+  },[playing,model,index,revealedSteps,speed]);
   useEffect(()=>{
     function key(event:KeyboardEvent){
-      if(!(event.target instanceof HTMLElement)||!event.target.closest('.walkthrough-card'))return;
+      if(!(event.target instanceof HTMLElement)||event.target.closest('.walkthrough-card')!==activeStepRef.current?.closest('.walkthrough-card'))return;
       if(event.target.matches('input,textarea,select,[contenteditable="true"]'))return;
       if(event.key==='ArrowRight'){event.preventDefault();setPlaying(false);setRevealedSteps(current=>new Set(current).add(index));setIndex(n=>Math.min((model?.steps.length||1)-1,n+1));}
       if(event.key==='ArrowLeft'){event.preventDefault();setPlaying(false);setIndex(n=>Math.max(0,n-1));}
@@ -242,7 +253,8 @@ export function Walkthrough({job,onSegment}:{job:Job;onSegment?:(id:string)=>voi
   const currentOutputRevealed=revealedSteps.has(index);
   const revealCurrent=()=>{setPlaying(false);setRevealedSteps(current=>new Set(current).add(index));};
   const progress=((index+1)/model.steps.length)*100;
-  return <section className={'walkthrough-card walkthrough-'+model.kind} aria-label={model.title} tabIndex={0}>
+  return <section className={'walkthrough-card walkthrough-'+model.kind} aria-label={model.title} tabIndex={0}
+    data-step={index} data-origin={canLocate?step.sourceId:undefined} data-node={step.nodeId}>
     <header className="walkthrough-heading">
       <div className="walkthrough-title"><span className="walkthrough-eyebrow"><i/>{model.eyebrow}</span><h3>{model.title}</h3><p>{model.context}</p></div>
       <div className="walkthrough-count"><strong>{String(index+1).padStart(2,'0')}</strong><span>/ {String(model.steps.length).padStart(2,'0')}</span></div>
@@ -254,13 +266,20 @@ export function Walkthrough({job,onSegment}:{job:Job;onSegment?:(id:string)=>voi
       </button>)}
     </nav>
     <div className="walkthrough-scene" aria-live="polite" key={model.kind+'-'+index}>
-      {model.kind==='flash'?<FlashScene stage={step.stage}/>:model.kind==='gpu'?<GpuScene stage={step.stage}/>:<ProcessScene model={model} index={index} revealed={currentOutputRevealed} revealedSteps={revealedSteps} onReveal={revealCurrent} onSegment={onSegment}/>}
+      {model.kind==='flash'?<FlashScene stage={step.stage}/>:model.kind==='gpu'?<GpuScene stage={step.stage}/>:<ProcessScene model={model} index={index} revealed={currentOutputRevealed} revealedSteps={revealedSteps} onReveal={revealCurrent} onSegment={onSegment}
+        prediction={predictions[index]??''} predict={value=>{setPlaying(false);setPredictions({...predictions,[index]:value})}}/>}
     </div>
     {model.kind!=='process'&&<div className="walkthrough-caption"><span className="walkthrough-caption-number">{String(index+1).padStart(2,'0')}</span><div><strong>{step.title}</strong><p>{step.explanation}</p>{canLocate&&<button type="button" className="walkthrough-source" onClick={()=>onSegment?.(step.sourceId!)}>查看对应字幕 <span>{step.sourceId}</span><ArrowRight size={14}/></button>}</div></div>}
     <footer className="walkthrough-controls">
-      <span className="walkthrough-key-help">← → 逐步查看</span>
+      <div className="walkthrough-seek">
+        <input type="range" aria-label="定位演示步骤" min={1} max={model.steps.length} value={index+1}
+          onChange={e=>{setPlaying(false);setIndex(+e.target.value-1)}}/>
+        <select value={speed} aria-label="演示速度" onChange={e=>pace(+e.target.value)}>
+          {[.5,1,1.5,2].map(v=><option key={v} value={v}>{v}×</option>)}
+        </select>
+      </div>
       <div>
-        <button type="button" className="walkthrough-control-secondary" aria-label="重新播放" onClick={()=>{setPlaying(false);setIndex(0);setRevealedSteps(new Set())}}><RotateCcw size={15}/><span>重新开始</span></button>
+        <button type="button" className="walkthrough-control-secondary" aria-label="重新播放" onClick={()=>{setPlaying(false);setIndex(0);setRevealedSteps(new Set());setPredictions({})}}><RotateCcw size={15}/><span>重新开始</span></button>
         <button type="button" className="walkthrough-control-primary" aria-label={playing?'暂停演示':'自动播放演示'} onClick={()=>{if(!playing&&index===model.steps.length-1){setIndex(0);setRevealedSteps(new Set())}setPlaying(v=>!v)}}>{playing?<Pause size={15}/>:<Play size={15}/>}<span>{playing?'暂停':'自动播放'}</span></button>
         <button type="button" className="walkthrough-nav-button" disabled={index===0} aria-label="上一步" onClick={()=>{setPlaying(false);setIndex(i=>Math.max(0,i-1))}}><ArrowLeft size={16}/></button>
         <button type="button" className="walkthrough-nav-button walkthrough-next" disabled={index===model.steps.length-1} aria-label="下一步" onClick={()=>{setPlaying(false);setRevealedSteps(current=>new Set(current).add(index));setIndex(i=>Math.min(model.steps.length-1,i+1))}}><ArrowRight size={16}/></button>

@@ -299,18 +299,31 @@
   .vf-original .zoom-image { padding-top: 24px; }
 }
 
-@container visual (min-width: 730px) {
-  .vf-graph-explorer {
-    grid-template-columns: minmax(0, 1.16fr) minmax(320px, 1fr);
-    grid-template-rows: auto 1fr;
-    align-items: start;
-  }
-  .vf-overview {grid-row: 1 / 3; background: white;}
-  .vf-graph-explorer .vf-neighbors {grid-template-columns: minmax(0, 1fr);}
-  .vf-graph-explorer .vf-selected-node {display: none;}
-  .vf-explore-bar {grid-template-columns:minmax(0,1fr) auto;}
-  .vf-explore-bar label {grid-column: 1 / -1;}
-  .vf-graph-explorer .vf-node-detail {position:sticky;top:12px;}
+.vf-graph-explorer {grid-template-columns:minmax(0,1fr)}
+.vf-graph-explorer .vf-overview {background:white;border:0}
+.vf-graph-explorer .vf-overview-media {border:0;padding:0}
+.vf-graph-explorer .vf-overview-media .zoom-image {padding:0 0 34px;}
+.reader .note-figure .vf-overview-media .zoom-image>span,.vf-overview-media .zoom-image>span{top:auto;bottom:0}
+.vf-graph-explorer .vf-overview-media .zoom-image img{width:100%}
+.vf-mode-hint{font-size:13px;color:#63748a;margin-left:auto}
+.vf-graph-explorer .vf-node-detail {margin-top:10px}
+.vf-graph-explorer .vf-neighbors {grid-template-columns:1fr;gap:8px}
+.vf-graph-explorer .vf-selected-node {display:none}
+.vf-graph-explorer .vf-relation-lane {border:0;padding:8px 12px}
+.vf-graph-explorer .vf-route {grid-template-columns:minmax(0,1fr) minmax(95px,.94fr) minmax(0,1fr)}
+.vf-route-relation{background:transparent;border:0;cursor:pointer}
+.vf-route-relation:hover span,.vf-route-relation:hover i{color:#4739c9}
+.vf-source-panel summary{cursor:pointer;color:#485289}
+.vf-pick {display:flex;gap:6px;flex-wrap:wrap}
+.vf-pick button{font-size:13px;line-height:1.55;background:#f4f6fb;color:#445474;border:1px solid transparent;padding:6px 10px;border-radius:7px;overflow-wrap:anywhere;text-align:left}
+.vf-pick button:hover,.vf-pick button[aria-pressed=true]{background:#efedff;border-color:#897af0;color:#4134ab}
+@container visual (max-width: 500px) {
+  .vf-graph-explorer .vf-route {grid-template-columns:1fr;gap:5px}
+  .vf-graph-explorer .vf-route-relation {display:flex;align-items:center;justify-content:center;gap:8px}
+  .vf-graph-explorer .vf-route-relation i {transform:rotate(90deg)}
+  .vf-pick{flex-wrap:nowrap;overflow:auto}
+  .vf-pick button{flex:none;max-width:78%}
+  .vf-mode-hint{width:100%}
 }
 @container visual (max-width: 729px) {
   .vf-neighbors, .vf-tree-layout {grid-template-columns:minmax(0,1fr);}

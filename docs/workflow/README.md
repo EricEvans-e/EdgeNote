@@ -2,7 +2,7 @@
 
 接入新模型时请先读[跨模型执行手册](model-playbook.md)，再用[六组试跑材料](model-trials.md)核对证据、流程和交付结果。
 
-2026-12-15 · 依据当前工作区源码整理。八个职责模块共用一个浏览器入口、本机 API 与单个后台任务消费者。
+模型协议 2.3。八个职责模块共用浏览器工作台、本机 API 和单个后台任务进程。
 
 [打开独立交互说明](index.html) · [流程图源文件](flow.mmd) · [结构图源文件](architecture.mmd)
 
@@ -22,7 +22,7 @@
 
 存在活跃任务时，前端首次约 1.8 秒后刷新，之后每轮完成再等约 2.2 秒。浏览器轮询任务和健康状态，模型流式响应由后端消费。关闭页面并不会取消任务，前提是服务仍在运行。
 
-源码：[NewTask.tsx:28](../../apps/web/src/NewTask.tsx) · [App.tsx:114](../../apps/web/src/App.tsx) · [JobDetail.tsx:92](../../apps/web/src/JobDetail.tsx) · [api.ts:29](../../apps/web/src/api.ts)
+源码：[NewTask.tsx](../../apps/web/src/NewTask.tsx) · [App.tsx](../../apps/web/src/App.tsx) · [JobDetail.tsx](../../apps/web/src/JobDetail.tsx) · [Library.tsx](../../apps/web/src/Library.tsx) · [api.ts](../../apps/web/src/api.ts)
 
 ### 02 本机 API 与设置：接收请求，区分同步操作和排队作业
 
@@ -30,7 +30,7 @@ FastAPI 默认监听 127.0.0.1:8765，同时提供生产网页和 /api。POST /a
 
 非敏感设置写入 .edgenote/settings.json。文本密钥可放系统凭据存储，B 站 Cookie 仅留在服务内存。图像服务使用独立配置。Worker 领取任务时复制当前设置，改配置不会让在跑的任务中途换模型。
 
-源码：[app.py:93](../../apps/server/edgenote/app.py) · [app.py:245](../../apps/server/edgenote/app.py) · [settings.py:14](../../apps/server/edgenote/settings.py) · [app.py:712](../../apps/server/edgenote/app.py)
+源码：[app.py](../../apps/server/edgenote/app.py) · [settings.py](../../apps/server/edgenote/settings.py)
 
 ### 03 任务调度与持久化：SQLite 作队列，单个 Worker 领取任务
 
@@ -38,7 +38,7 @@ FastAPI 默认监听 127.0.0.1:8765，同时提供生产网页和 /api。POST /a
 
 领取时事务内写入 running 和新的 run_id。进度与结果写回要同时匹配任务状态和 run_id，避免过期执行覆盖新结果。服务重启会把遗留 running 标为 interrupted，等待用户恢复。
 
-源码：[store.py:20](../../apps/server/edgenote/store.py) · [store.py:81](../../apps/server/edgenote/store.py) · [store.py:96](../../apps/server/edgenote/store.py) · [worker.py:243](../../apps/server/edgenote/worker.py)
+源码：[store.py](../../apps/server/edgenote/store.py) · [worker.py](../../apps/server/edgenote/worker.py)
 
 ### 04 来源采集与时间轴：把不同来源统一成带时间的片段
 
@@ -46,43 +46,45 @@ FastAPI 默认监听 127.0.0.1:8765，同时提供生产网页和 /api。POST /a
 
 FFmpeg 处理音频，faster-whisper 以 5 分钟为核心分段，边界各带最多 2.5 秒上下文。映射分原片、本地、起点偏移三种；仅已映射的片段可精确回跳。写入 transcript.json、片段列表及覆盖信息。常规任务标记 visuals_read=false。
 
-源码：[worker.py:46](../../apps/server/edgenote/worker.py) · [acquisition.py:209](../../apps/server/edgenote/acquisition.py) · [acquisition.py:307](../../apps/server/edgenote/acquisition.py) · [acquisition.py:752](../../apps/server/edgenote/acquisition.py) · [worker.py:116](../../apps/server/edgenote/worker.py)
+源码：[worker.py](../../apps/server/edgenote/worker.py) · [acquisition.py](../../apps/server/edgenote/acquisition.py)
 
 ### 05 正文生成与证据校验：按批写正文，用原始片段核对主张
+
+每批生成和跨批编排都用[知识点命名规则](model-playbook.md#阅读导航先给出知识点名称)。标题先写概念名、比较双方或具体机制，问题可放在全角竖线后。编排时只读左侧短名检查各节能否区分，阅读页用同一份标题建立分级目录。
 
 文本模型接收精选元数据及片段 ID、起止时间、文字。分批受字符预算、上下文和片段数共同限制。每批生成章节、主张、证据、边界、标签和自测。来源主张需有逐字引文，程序校验片段归属和文本匹配，按原片段回填时间，并标记需复核的偏差。
 
 多批先无损合并，再尝试按 claim_id 编排主题；同一主张必须恰好出现一次。编排失败保留已合并正文，单批跳过编排。body_ready 先写可读 Markdown。引用匹配只说明文字可追溯，不能证明结论正确。
 
-源码：[notes.py:59](../../apps/server/edgenote/notes.py) · [notes.py:205](../../apps/server/edgenote/notes.py) · [notes.py:825](../../apps/server/edgenote/notes.py) · [notes_schema.py](../../apps/server/edgenote/notes_schema.py) · [notes_support.py](../../apps/server/edgenote/notes_support.py) · [notes_transport.py](../../apps/server/edgenote/notes_transport.py)
+源码：[notes.py](../../apps/server/edgenote/notes.py) · [note_contract.py](../../apps/server/edgenote/note_contract.py) · [notes_schema.py](../../apps/server/edgenote/notes_schema.py) · [notes_support.py](../../apps/server/edgenote/notes_support.py) · [notes_transport.py](../../apps/server/edgenote/notes_transport.py)
 
 ### 06 图示规划与渲染：模型选择内容，本机程序决定图形
 
-按选中的图种逐张请求。思维导图取跨主题主张；结构图聚焦部件和关系；过程图优先同一实例的输入、动作和变化。节点靠 claim_refs 找回正文。模型返回结构化描述，程序校验连通性、引用及关系，再编译为受限 Mermaid。
+按选中的图种逐张请求。导图覆盖主题，结构图解释部件与接口，过程图追踪同一实例。节点用 claim_refs 连接正文。过程图还可提交最多三项 experiments，服务端逐项核对输入、来源和计算结果；无效实验单独舍弃，图示与正文仍然可用。
 
 本地 Node 与浏览器生成 SVG，并尝试生成 PNG。思维导图使用专门的双栏树布局，关系图使用 Mermaid。单张失败可保留正文。已有源码可直接重新渲染；要改变内容与关系才需要重新调用文本模型。
 
-源码：[notes.py:646](../../apps/server/edgenote/notes.py) · [notes.py:733](../../apps/server/edgenote/notes.py) · [diagrams.py:40](../../apps/server/edgenote/diagrams.py) · [diagrams.py:227](../../apps/server/edgenote/diagrams.py) · [../../web/scripts/render-diagram.mjs](../../apps/server/edgenote/../../web/scripts/render-diagram.mjs) · [../../web/scripts/mindmap-layout.mjs](../../apps/server/edgenote/../../web/scripts/mindmap-layout.mjs)
+源码：[notes.py](../../apps/server/edgenote/notes.py) · [experiments.py](../../apps/server/edgenote/experiments.py) · [diagrams.py](../../apps/server/edgenote/diagrams.py) · [图示渲染](../../apps/web/scripts/render-diagram.mjs) · [导图排版](../../apps/web/scripts/mindmap-layout.mjs)
 
 ### 07 交互阅读与人工修订：核对来源、修改正文、演示与配图
 
-MarkdownView 处理目录、公式、表格、自测和时间链接。Atlas 切换图解；Visual 展开节点与主张。通用过程演示依赖有效步骤。VerseLab、QLab 和部分硬件演示属于按案例条件启用的前端组件，不是每条视频都会自动生成的仿真。
+正文在关联章节展示实验，导图按引用跳转。全图和节点探索分开显示，窄屏把表格按行重排。通用步骤可预测、揭晓、回看。分镜与复核按图名、动作或配图查找，可标记问题并导出意见。相邻合并、独立重试、Q 值更新、阈值判断、RoPE 平移、门控预算与键值共享可改参重算。诗句、过桥、矩阵等专门场景仍由匹配的组件提供。
 
 正文手改会保存旧版本、增加修订号并设置 body_edited，禁止根据旧主张自动补图。仅改图源码仍可重绘。章节配图由用户主动发起；可附所选参考图，先生成预览，确认后才加入笔记。未采用的预览原图保留。
 
-源码：[Reader.tsx](../../apps/web/src/Reader.tsx) · [Atlas.tsx](../../apps/web/src/Atlas.tsx) · [FigureStage.tsx](../../apps/web/src/FigureStage.tsx) · [Visual.tsx](../../apps/web/src/Visual.tsx) · [Walkthrough.tsx](../../apps/web/src/Walkthrough.tsx) · [IllustrationPanel.tsx](../../apps/web/src/IllustrationPanel.tsx) · [../../server/edgenote/app.py:336](../../apps/web/src/../../server/edgenote/app.py)
+源码：[Reader.tsx](../../apps/web/src/Reader.tsx) · [MarkdownView.tsx](../../apps/web/src/MarkdownView.tsx) · [Atlas.tsx](../../apps/web/src/Atlas.tsx) · [FigureStage.tsx](../../apps/web/src/FigureStage.tsx) · [Visual.tsx](../../apps/web/src/Visual.tsx) · [Walkthrough.tsx](../../apps/web/src/Walkthrough.tsx) · [Experiment.tsx](../../apps/web/src/Experiment.tsx) · [experiments.ts](../../apps/web/src/experiments.ts) · [IllustrationPanel.tsx](../../apps/web/src/IllustrationPanel.tsx) · [MotionLab.tsx](../../apps/web/src/MotionLab.tsx) · [SceneDesk.tsx](../../apps/web/src/SceneDesk.tsx)
 
 ### 08 导出、归档与知识库：把工作中的任务转为可携带或长期保存的成果
 
 有 Markdown 即可请求下载。MD 只含正文与相对链接；HTML 内嵌阅读器、可用图片、片段和演示数据；ZIP 含正文、图示、清单和来源，默认省略原音视频。只读知识库入口提供 MD 和 HTML。
 
-归档是独立操作。程序校验资产与原件、计算摘要、写临时目录和事务日志，再发布笔记与原始资料并更新索引。同修订重复归档复用路径，同名新条目加后缀，同 BVID 和 cid 关联。知识库扫描笔记目录，以 Markdown 为准。
+归档校验材料和摘要，写入笔记、原始资料和索引。网页按目录扫描笔记.md，manifest.json 补充来源和演算。首页和任务搜索合并展示两类入口，归档不参与任务计数与轮询。单独复制 HTML 到笔记目录不会创建条目。
 
-源码：[app.py:685](../../apps/server/edgenote/app.py) · [reader.py:13](../../apps/server/edgenote/reader.py) · [artifacts.py:323](../../apps/server/edgenote/artifacts.py) · [artifacts.py:473](../../apps/server/edgenote/artifacts.py) · [library.py:15](../../apps/server/edgenote/library.py) · [library.py:54](../../apps/server/edgenote/library.py)
+源码：[app.py](../../apps/server/edgenote/app.py) · [reader.py](../../apps/server/edgenote/reader.py) · [artifacts.py](../../apps/server/edgenote/artifacts.py) · [library.py](../../apps/server/edgenote/library.py)
 
 ## 模型实际处理哪些材料
 
-在当前工作区，保存的文本设置为 deepseek-ai/DeepSeek-V4.1-Flash，Chat Completions，开启流式和结构化输出；本地转写模型为 small。这是 2026-12-15 的设置快照，不代表所有旧任务的实际模型。
+在「连接与设置」查看本机文本模型、接口、流式模式和转写模型。每次执行以任务领取时的配置为准，复核生成历史时查看该次处理记录。过程图的实验建议随该图一起返回，本机复算和读者改参都不增加模型请求。
 
 以 Q-Learning 为例：281 个片段，标准深度按每批最多 40 段及 12,000 字符预算试分，得到 8 批。若全部一次成功、多批编排能放入上下文、三种图全选且没有缓存，则为 8 次正文 + 1 次编排 + 3 次图描述 = 12 次文本模型调用。FlashAttention 的 621 段对应 16 + 1 + 3 = 20 次。这是对归档材料执行分批函数后的演算，不是历史请求日志。
 
@@ -130,13 +132,13 @@ MarkdownView 处理目录、公式、表格、自测和时间链接。Atlas 切�
 | 原始资料/{条目ID}/ | 原始材料、来源与提取记录、字幕或转写。 |
 | 索引.md、专题/主题索引/ | 面向人工浏览的总索引与主题入口。网页知识库通过 library.py 直接扫描笔记目录。 |
 
-## 优先改善的四处体验
+## 运行边界与排查
 
-- **一条长任务会占住队列**：单 Worker 串行执行，长视频的转写和多批模型调用会延迟后续任务。建议首先在提交前展示预计批数，处理中显示已完成批次和正在处理的图种，再评估是否需要并行。
-- **转写可能漏掉画面的信息**：常规路径将 visuals_read 设为 false。原片里的矩阵、题板、场景和数值未必进入字幕。像《蒹葭》这样的精细演示依赖额外画面核对与专门制作。可增加用户确认的关键帧采样、文字提取与时间绑定。
-- **图的风格可复用，专属实验仍需实现**：相同层级数据由本地引擎统一排版；不同模型仍可能选择不同概念和例子。建议把原始输入、状态变化、可调参数、对照值和验证算式定义成受限数据模板，逐步复用过桥、分块累积等交互。
-- **完成、完整和可信是三个问题**：ready 表示任务已产出正文；图示可能缺失，转写也可能有误。建议在结果页并列显示正文覆盖、图示成功数、画面覆盖与待核对引用数。
+- **任务排队**：单个 Worker 按顺序处理。检查 `/api/health` 的 `worker_alive` 与 `heartbeat`，再确认队首任务的阶段和进度。
+- **画面与字幕**：常规流程读取字幕或转写，画面里的公式、矩阵和动作需要单独核对。仅有字幕时不能据此断言已经复现原片画面。
+- **实验缺失**：先检查是否选择了过程图、主张和片段是否齐全，再检查运算、参数和期望值。正文或过程图手改后停用旧实验。超出内置运算的内容可以按已有步骤回看。
+- **交付检查**：ready 表示已有正文。逐图检查预览、出处和实验；导出后断网验证，新构建不会改写先前下载的 HTML。
 
 ## 进一步阅读
 
-[实现契约](../implementation-contract.md) · [内容与图示规则](../knowledge-note-layout.md) · [启动说明](../../README-local-web.md)
+[动效与分镜](motion-playbook.md) · [可视化流程与验收](../visual-learning-plan.md) · [实现契约](../implementation-contract.md) · [内容与图示规则](../knowledge-note-layout.md) · [启动说明](../../README-local-web.md)

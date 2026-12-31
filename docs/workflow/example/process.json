@@ -2,6 +2,9 @@
   "diagram_specs": [
     {
       "kind": "process",
+      "experiments": [
+        {"op":"threshold_ge.v1","claim_id":"c006","inputs":["72","70"],"expected":"1"}
+      ],
       "title": "从两次采样看阀门怎样切换",
       "example": "阀门起初关闭。读数达到 70°C 时发出 OPEN，低于 70°C 时发出 CLOSE。测得 72°C 和 69°C 后，阀门如何变化？演示把判断和执行拆开，便于预测，未测量动作时延。",
       "nodes": [

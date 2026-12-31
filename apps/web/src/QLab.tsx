@@ -2,9 +2,13 @@ import { useState, useEffect } from 'react';
 import { ArrowRight, Pause, Play, RotateCcw } from 'lucide-react';
 import type { Job } from './types';
 import './QLab.css';
+import {qUpdate} from './experiments';
+import {Predict} from './Predict';
 
 export function hasBridge(job: Job) {
-  return job.status==='ready' && job.read_only && job.source?.bvid==='BV1buxDzzE9P' && job.markdown.includes('只走了一次，为什么写回 2.6');
+  return job.status==='ready' && job.read_only && job.source?.bvid==='BV1buxDzzE9P' &&
+    ((job.markdown.includes('(一次更新.svg)') && job.markdown.includes('1 + 0.5 × 3.2')) ||
+     job.markdown.includes('只走了一次，为什么写回 2.6'));
 }
 const steps=['选原格','走一次','查下一行','算目标','改原格'];
 const fmt=(v:number)=>String(+v.toFixed(4)).replace('-', '−');
@@ -12,7 +16,7 @@ const paths=['成功过桥','打滑返回','到岸即终止'];
 
 export function bridgeUpdate(path:number,alpha:number,gamma:number) {
   const reward=path===1?-1:1, max=[4,2,0][path];
-  const target=reward+gamma*max, delta=target-1, next=1+alpha*delta;
+  const {target,next}=qUpdate(1,reward,max,alpha,gamma),delta=target-1;
   const expected=.75*(1+gamma*4)+.25*(-1+gamma*2);
   return {reward,max,target,delta,next,expected};
 }
@@ -74,6 +78,8 @@ export function QLab(){
       '目标 = '+fmt(reward)+' + '+fmt(gamma)+' × '+max+' = '+fmt(target),
       '新值 = 1 + '+fmt(alpha)+' × ('+fmt(target)+' − 1) = '+fmt(next)
     ][step]}</b>{explain[step]}</div>
+    {step===1&&<Predict key={path} question="这次经历要写回哪一格？" choices={['桥头 · 过桥','对岸 · 近路','桥头 · 绕行']} answer={0}
+      why={'更新的是出发时所选的动作。'+(path===2?'终点只影响目标中的未来项。':'落点 '+dest+' 的最大值只用来计算目标。')}/>}
     <div className="ql-settings">
       <label>学习率 α　{fmt(alpha)}<input type="range" min=".05" max="1" step=".05" value={alpha} onChange={e=>{jump(4);setA(+e.target.value)}}/></label>
       <label>折扣 γ　{fmt(gamma)}<input type="range" min="0" max=".95" step=".05" value={gamma} onChange={e=>{jump(4);setG(+e.target.value)}}/></label>

@@ -1,14 +1,16 @@
 # EdgeNote 模块与 HTTP 契约
 
-更新日期：2026-12-15。描述已实现接口；运行方式见 [本机工具说明](../README-local-web.md)，正文和关系图提示约束见 [排版规则](knowledge-note-layout.md)，跨模型质量和模型接入标准见[制作与接入标准](model-independent-note-standard.md)。
+描述已实现接口；运行方式见 [本机工具说明](../README-local-web.md)，正文和关系图提示约束见 [排版规则](knowledge-note-layout.md)，跨模型质量和模型接入标准见[制作与接入标准](model-independent-note-standard.md)。
 
 ## 运行和数据边界
 
-模型协议 2.0 的阶段为 `body / editorial / mindmap / structure / process`。阶段指令、系统提示和 Schema 的摘要由 `note_contract.revision` 计算，保存在 `note.processing.rules` 中。正文和编排规则影响正文缓存，各图规则独立影响图示缓存。严格输出、JSON 模式和纯提示模式共用本地结构及证据校验。现有笔记及历史图源仍可读取。样例、字段和复核方法见[跨模型执行手册](workflow/model-playbook.md)。
+模型协议 2.3 的阶段为 `body / editorial / mindmap / structure / process`。阶段指令、系统提示和 Schema 的摘要由 `note_contract.revision` 计算，保存在 `note.processing.rules` 中。正文和编排规则影响正文缓存，各图规则独立影响图示缓存。严格输出、JSON 模式和纯提示模式共用本地结构及证据校验。现有笔记及历史图源仍可读取。样例、字段和复核方法见[跨模型执行手册](workflow/model-playbook.md)。
+
+过程图的 `diagram_specs[].experiments` 使用[内置实验协议](model-independent-note-standard.md#53-可复算实验协议-v1)。归档与离线导出时从可用图中提取核验通过的实验，写入 `reading_note.diagram_specs`。实验按 `claim_id → sections[].heading` 插入正文，按 `segment_ids` 回看来源。预测和播放器状态在当前阅读会话内有效。主动保存的复核标记按笔记 ID 和修订存入浏览器本地，导出 JSON 中可含分镜位置、动效参数、片段 ID、起止时间及意见。它们不修改任务、归档、Markdown 或原始证据。
 
 生产网页与 API 同源托管于 `127.0.0.1:8765`；开发 Vite 为 `127.0.0.1:5173`，代理 `/api`。FastAPI 主进程持有设置，独立 worker 领取 SQLite 队列；文件锁限制每个工作区一个 worker。
 
-`.edgenote/tasks.sqlite3` 的 jobs 表保存任务，meta 表保存心跳。worker 更新须同时匹配运行状态与 run_id，取消后的旧结果不能污染新输入。任务文件保存在 `.edgenote/jobs/<id>/` 的 inputs、runs、asr-cache、notes-cache、diagram-cache、assets、revisions；ASR 共享权重位于 `.edgenote/models/`。
+`.edgenote/tasks.sqlite3` 的 jobs 表保存任务，meta 表保存心跳。worker 更新须同时匹配运行状态与 run_id，取消后的旧结果不能污染新输入。任务文件保存在 `.edgenote/jobs/<id>/` 的 inputs、runs、asr-cache、notes-cache-*、diagram-cache、assets、revisions；ASR 共享权重位于 `.edgenote/models/`。
 
 所有时间为毫秒。平台原生字幕和已确认映射为 timeline_id=original，start_ms/end_ms 已含偏移；source_offset_ms 仅审计，前端不得再次相加。未映射导入为 timeline_id=local，禁止精准原视频跳转。
 
@@ -20,7 +22,7 @@
 | Evidence | segment_id、start_ms/end_ms、quote；ID存在且引文逐字匹配；合法但偏差的时间归一到来源完整边界并标待复核；不代表事实或蕴含已外部核实 |
 | Section | heading、kind、claims；语义含 mechanism/example/application 等，标题依内容命名 |
 | Note | title、summary、sections、questions、limitations、tags、diagram_specs、coverage、processing |
-| DiagramSpec | kind、title、nodes、edges；节点有 kind/claim_refs，必须引用当前正文；结构图含内部 groups，过程图含 example/steps |
+| DiagramSpec | kind、title、nodes、edges；节点有 kind/claim_refs，必须引用当前正文；结构图含内部 groups，过程图含 groups、example、steps 与实验数组 experiments（严格输出传空数组表示无实验） |
 | Diagram | id、kind、title、source、filename、svg_filename、png_filename、status/error；实际渲染成功才为 ready |
 | Illustration | id、filename、section_heading、segment_ids、model、sha256、created_at、accepted_at；已确认图片的安全元数据 |
 | IllustrationPreview | 随机 id、status、section_heading、annotations、model、source_revision、临时文件名；仅任务状态保存，不含 API 凭据或绝对路径 |
@@ -43,11 +45,11 @@
 
 - generate_note(source,segments,options,settings,cancelled=...,checkpoint_dir=None,progress=...) → Note。
 - 连续字幕按长度和段数分批展开，保留所有校验后的章节；processing.processed_segment_ids/all_segments_processed 记录范围。body_ready 回调可先显示完整正文，图逐张独立生成。
-- 多批正文按章节语义排序；同类型且同标题的主题合并，保留全部 claims、引文、批次导读与局部边界。单节超过150条主张时分成续节。单批摘要优先从结论型主张生成，缺少该类主张时沿用模型摘要；多批摘要缺少结论型主张时使用简明导语。推理强度参与正文和独立图示缓存识别，当前版本分别为 9 和 3。
+- 多批正文先按章节类型与标题合并，再编排主题，保留全部主张、引文和局部边界；单节超过 150 条主张时分成续节。单批摘要优先从结论型主张生成。推理强度参与正文与独立图示缓存识别，缓存版本以 `notes.py` 中 `generate_note` 和 `regenerate_diagrams` 的 `identity` 为准，与模型协议版本分开。
 - regenerate_diagrams(note,kinds,settings,...) 仅以当前结构化正文生成图，不另造一份正文。失败图独立返回失败结构，不删除正文。API 会拒绝正文自由编辑后的自动补图（`body_edited=true`；旧任务只有 `manual_edited=true` 时也按正文可能已变更处理），避免把过期 claims 重新画回；现有图源码仍可单独编辑或重渲染。补充新字幕/媒体会清除旧正文修订标记并开始新的处理修订。
 - Responses/Chat 支持流式与非流式，要求完整终态；截断不能算完成。请求可取消，认证请求拒绝重定向；严格结构化输出可配置一次格式协商回退，不更换服务/模型/凭据。
 - render_markdown(source,segments,note,diagrams=None) → Markdown；build_diagrams(note,kinds,out_dir) → 图清单；render_diagram(source,out_path) → 同源 MMD/SVG/PNG。mindmap 使用确定性无重叠树布局，流程图使用受控 Mermaid。
-- 阅读器将字幕原文引用默认折叠显示，Markdown/ZIP 导出仍保留全部引文；正文导航按章节引用显示时间范围，可定位到首个来源片段。
+- 阅读器用正文时间链接打开片段及其上下文，原文引文和复核记录保留在 Markdown 与 ZIP 中。正文目录按标题定位，阅读器只在有对应依据时提供章节、实验或来源入口。
 - 自由编辑创建修订并标为人工修改、证据待复核；正文编辑另设 `body_edited=true`，仅图源码编辑保持 `body_edited=false`。引用匹配不代表事实准确；自动转写主张另标待复核。
 - 手工插画使用 `body_edited` 分流：自动整理正文仅从当前选中 `Note.sections[].claims` 中 `source_claim`、`explanation`、`inference` 取 prompt 主张，跳过 `analogy`、`unresolved` 和无来源正文；相同 claim 的重复片段合并成一条注释并并列展示证据。手工正文只使用 Markdown 选中二级章节中显式 `[#sNNNN · 时间](#sNNNN)` 引用的当前段落文本；每个 ID 必须匹配本任务现有 `Segment`，注释时间按该段存储边界重算。手工插画不会清除 `body_edited`/`manual_edited` 或旧 claim 自动 Mermaid 图示保护。
 
@@ -64,7 +66,8 @@
 | 方法与路径 | 输入 / 输出 |
 | --- | --- |
 | GET `/api/health` | status/version/worker_alive/heartbeat |
-| GET `/api/jobs?limit=50&offset=0` | 分页列表，省略正文/片段/Note；详情必须另取 |
+| GET `/api/library?q=关键词` | 按标题、作者或正文查只读归档，返回 id、title、author、date、excerpt。查询最长 200 字符 |
+| GET `/api/jobs?limit=50&offset=0` | 仅分页返回数据库任务，默认 limit=200，范围 1–500。详情另取 |
 | GET `/api/jobs/{id}` | 完整 Job |
 | POST `/api/resolve` | JSON input、可选 page → Source |
 | POST `/api/jobs` | multipart input/title/可选page/depth/diagrams(JSON数组)/allow_asr/timeline/offset_seconds/可选subtitle_track_id/可选file → Job |
@@ -82,7 +85,8 @@
 | POST `/api/jobs/{id}/illustrations/previews/{preview_id}/reject` | 标记预览为不采用；不修改笔记，不删除 ImageGen 临时图片 |
 | GET `/api/jobs/{id}/assets/{filename}` | 清单内 MMD/SVG/PNG |
 | GET `/api/jobs/{id}/originals/{index}` | 清单内原始文件 |
-| GET `/api/jobs/{id}/download?format=md` | Markdown |
+| GET `/api/jobs/{id}/download?format=md` | Markdown，含正文、相对资源链接及已有的来源记录 |
+| GET `/api/jobs/{id}/download?format=html` | 内嵌阅读器、图、片段与合格实验的单文件；缺少阅读器构建返回 503 |
 | GET `/api/jobs/{id}/download?format=zip&include_originals=false` | 正文/图/字幕/安全元数据；默认大音视频未包含会列明，可显式全量包含 |
 | POST `/api/jobs/{id}/archive` | entry_id/path/duplicate/related_entries；保留原材料、更新索引、不覆盖旧条目 |
 | GET、PUT `/api/settings` | 公开设置；空/缺失 api_key 保留，clear_key/clear_cookie 显式清除 |
@@ -93,7 +97,7 @@ depth：quick/standard/deep。图：mindmap/structure/process，可空。上传�
 
 公开设置：base_url、model、api_mode、asr_model、persist_key、stream、reasoning_effort(default/low/medium/high/xhigh)、timeout_seconds(5—300)、context_window_tokens(4096—1000000)、max_output_tokens_limit(1000—65536)、structured_output、structured_output_fallback(json_object/prompt/none)。推理强度按 Responses `reasoning.effort` 或 Chat Completions `reasoning_effort` 发送，并进入任务缓存身份。
 
-key 仅会话内存或 Windows keyring，Cookie 仅内存。进程配置可使用 EDGENOTE_BASE_URL、EDGENOTE_MODEL、EDGENOTE_API_KEY、EDGENOTE_WORKSPACE；图渲染可使用 EDGENOTE_BROWSER_PATH。不修改全局环境或 Codex 配置。
+文本密钥只用于进程会话或系统凭据存储，Cookie 只存在服务内存。`EDGENOTE_WORKSPACE` 指定工作区。`EDGENOTE_BASE_URL`、`EDGENOTE_MODEL` 提供初值，已保存的本机设置可覆盖它们；`EDGENOTE_API_KEY` 优先于已保存的凭据。`EDGENOTE_BROWSER_PATH` 是图示渲染用的浏览器可执行文件路径。`EDGENOTE_BROWSER` 是工作台与离线验收脚本的 Playwright 通道名，例如 `chrome` 或 `msedge`。
 
 ### ImageGen 手绘教学配图
 

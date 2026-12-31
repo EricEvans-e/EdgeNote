@@ -1,0 +1,69 @@
+.rope-stage{font-variant-numeric:tabular-nums;min-width:0}
+.rp-views,.rp-distances{display:flex;gap:6px;align-items:stretch;flex-wrap:wrap}
+.motion-lab .rp-views button,.motion-lab .rp-distances button{flex:1 1 100px;font-weight:600;line-height:1.5;white-space:nowrap}
+.motion-lab .rp-views button[aria-pressed=true],.motion-lab .rp-distances button[aria-pressed=true]{color:white;background:#204866;border-color:#204866}
+.rp-question{display:block;font-size:17px;line-height:1.45;margin:16px 0 7px}
+.rp-lead{font-size:14px;line-height:1.65;color:#475f79;margin:4px 0 10px}
+.rp-tape{display:grid;position:relative;grid-template-columns:repeat(5,1fr);padding-top:32px;max-width:495px;margin:8px auto;text-align:center}
+.rp-tape span{position:absolute;top:0;display:grid;place-content:center;width:19%;height:30px;font-size:14px;color:#677a8e;border-radius:6px;background:#eef2f7;white-space:nowrap}
+.rp-tape i{font:13px/1.5 Consolas,monospace;color:#637c96}
+.rp-tape span.key,.rp-tape span.query{color:white;z-index:1;font-weight:650;background:#00776e}
+.rp-tape span.query{background:#ae491f}
+.rope-stage .ml-pair svg{max-width:178px}
+.rope-stage .ml-pair>div{padding:7px}
+.rope-stage .ml-result{margin-top:10px}
+.rope-stage .ml-control{margin:10px 0}
+.motion-lab .rp-next{display:block;border:0;background:none;color:#006e62;margin:7px 0 0 auto;padding:5px}
+.rp-plane-grid,.rp-planes,.rp-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.rp-plane,.rp-planes>div,.rp-row>div{border:1px solid #dae6ee;background:#f7fafd;border-radius:11px;text-align:center;padding:10px 5px;min-width:0}
+.rp-plane strong,.rp-output{color:var(--role-color)}
+.rp-plane svg{display:block;margin:auto;width:100%;max-width:180px}
+.rp-equation{display:flex;gap:5px;align-items:center;justify-content:center;font:clamp(11px,1.8cqw,14px)/1.75 Consolas,monospace}
+.rp-equation i{font-style:normal}
+.rp-matrix,.rp-vector{position:relative;display:grid;padding:0 6px;border-inline:1.5px solid #889fb1;border-radius:5px}
+.rp-matrix{grid-template-columns:repeat(2,1fr);gap:0 7px}
+.rp-output{font-weight:700}
+.rp-equation-caption{text-align:center;color:#566c7c;font-size:13px;margin-top:6px}
+.rp-sum{margin:12px 0;background:#f0f4fc;color:#254469;padding:11px;border-radius:9px;line-height:1.65}
+.rp-planes,.rp-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;font-size:14px}
+.rp-planes svg{width:100%;max-width:165px;margin:auto;display:block}
+.rp-dims{display:flex;justify-content:center;gap:4px}
+.rp-dims span{background:#dbe9f4;flex:1;line-height:1.8;color:#25476d;border-radius:5px}
+.rp-speed{font-size:13px;color:#526982;margin-top:4px}
+.rp-soft{display:grid;gap:12px;margin-bottom:14px}
+.rp-head,.rp-band{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.rp-head b{color:#006b62}
+.rp-band{height:34px;flex-wrap:nowrap;overflow:hidden;border-radius:6px;margin:5px 0}
+.rp-band span{background:#00776e;color:#fff;text-align:center;font-size:13px;white-space:nowrap;line-height:34px}
+.rp-band span:nth-child(2){background:#a9461e}
+.rp-band span:nth-child(3){background:#405785}
+.rp-band span:nth-child(4){background:#635891}
+.rp-quotient{font-size:14px;color:#40546c}
+.rp-row>div{display:grid;justify-items:center}
+.rp-row b{color:#38506b}
+.rp-row strong{margin-top:4px;border-top:1px solid #d3dfea;color:#173c61;width:80%}
+@container ml (max-width:650px){
+  .rp-planes,.rp-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rp-planes svg{max-width:119px}
+  .rp-plane-grid{grid-template-columns:minmax(0,1fr)}
+  .rp-plane{display:grid;grid-template-columns:100px 1fr;align-items:center}
+  .rp-plane strong{grid-column:1/-1}
+  .rp-equation{font-size:12px}
+  .rp-views,.rp-distances{display:grid;grid-template-columns:1fr 1fr}
+  .motion-lab .rp-views button,.motion-lab .rp-distances button{font-size:13px;padding:6px}
+  .rp-band span{font-size:11px}
+  .rp-lead,.rp-quotient{font-size:13px}
+  .rp-question{font-size:16px}
+  .rp-sum{font-size:14px}
+}
+@container ml (max-width:380px){
+  .rp-plane{display:block}
+  .rp-plane svg{max-width:125px}
+  .rp-matrix,.rp-vector{padding:0 4px}
+  .rp-tape span{font-size:12px}
+  .rp-equation{gap:3px}
+  .rope-stage .ml-pair>div{padding:6px 1px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .rp-band span{transition:width .15s}
+}

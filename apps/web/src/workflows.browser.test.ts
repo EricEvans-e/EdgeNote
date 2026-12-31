@@ -21,6 +21,12 @@ async function fixture(config: Partial<Settings> = {}): Promise<Fixture> {
     if (!url.pathname.startsWith('/api/')) { await route.continue(); return; }
     state.requests.push(url.pathname + url.search);
     const respond = (value: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(value) });
+    if (url.pathname === '/api/library') return respond([
+      { id: 'library-test', title: 'CS336 分词实验', author: '课程作者', date: '2026-12-14', excerpt: '' },
+    ]);
+    if (url.pathname === '/api/jobs/library-test') return respond(
+      makeJob('library-test', { title:'CS336 分词实验', markdown:'# 只读分词笔记', read_only:true })
+    );
     if (url.pathname === '/api/health') return respond({ status: 'ok', worker_alive: true });
     if (url.pathname === '/api/settings') {
       if (route.request().method() === 'PUT') { const saved = JSON.parse(route.request().postData() || '{}'); state.saves.push(saved); return respond({ ...settings, ...config, ...saved }); }
@@ -191,6 +197,21 @@ describe('本机前端关键工作流', () => {
     await f.page.getByRole('heading', { name: '笔记 new', exact: true }).waitFor();
     expect(f.creates[0]).not.toContain('name="subtitle_track_id"');
     expect(f.creates[0]).toMatch(/name="page"\r?\n\r?\n1/);
+    await f.page.close();
+  });
+
+  it('直接归档的笔记可从最近列表和任务搜索打开，保持只读且不计入任务', async () => {
+    const f = await fixture();
+    await f.page.locator('.recent-jobs').getByText('CS336 分词实验').click();
+    await f.page.getByRole('heading', { name: '只读分词笔记' }).waitFor();
+    expect(new URL(f.page.url()).searchParams.get('note')).toBe('library-test');
+    expect(await f.page.getByRole('button', { name: '编辑正文' }).count()).toBe(0);
+    await f.page.getByRole('button', { name: /知识任务/ }).first().click();
+    expect(await f.page.locator('.task-row').count()).toBe(2);
+    await f.page.getByLabel('搜索知识任务').fill('cs336');
+    await f.page.locator('.archive-hits').getByText('CS336 分词实验').click();
+    await f.page.getByRole('heading', { name: '只读分词笔记' }).waitFor();
+    expect(f.creates).toHaveLength(0);
     await f.page.close();
   });
 

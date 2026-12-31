@@ -164,6 +164,14 @@
 .walkthrough-source {display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:3px 0;border:0;background:transparent;color:#4e45cd;font-size:12px;font-weight:650;cursor:pointer;}
 .walkthrough-source>span {padding:3px 6px;border-radius:4px;background:#f0efff;color:#6660b6;font:11px 'IBM Plex Mono',Consolas,monospace;}
 .walkthrough-controls {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;}
+.walkthrough-controls{flex-wrap:wrap}
+.walkthrough-controls .walkthrough-seek{flex:1 1 150px;min-width:0}
+.walkthrough-seek input{flex:1;min-width:55px;width:100%;accent-color:#564ad8}
+.walkthrough-seek select{padding:5px 6px;background:white;border:1px solid #dce2ec;color:#334e74;border-radius:7px}
+.process-connector i{position:relative}
+.process-connector i:after{content:'';position:absolute;width:6px;height:6px;background:#5146ce;left:0;top:50%;border-radius:50%;animation:carry-forward .68s ease-in-out both}
+.process-connector:nth-child(4) i:after{animation-delay:.68s}
+@keyframes carry-forward{from{transform:translate(-16px,-50%);opacity:0}45%{opacity:1}to{transform:translate(22px,-50%);opacity:0}}
 .walkthrough-key-help {color:#8590a6;font-size:11px;}.walkthrough-controls>div {display:flex;align-items:center;gap:6px;}
 .walkthrough-control-secondary,.walkthrough-control-primary,.walkthrough-nav-button {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:0 10px;border:1px solid #e2e5ef;border-radius:7px;background:#fff;color:#515c78;font-size:11px;cursor:pointer;transition:all .18s;}
 .walkthrough-control-secondary:hover {background:#f6f7fc;color:#403ab5;}.walkthrough-control-primary {border-color:#5046df;background:#5046df;color:#fff;}.walkthrough-control-primary:hover {background:#4038c7;}
@@ -202,6 +210,9 @@
 .process-result>p{margin:0;color:#7a7280;font-size:12px;line-height:1.6}
 .process-result>button{padding:6px 9px;border:1px solid #e3ab94;border-radius:7px;background:#fff;color:#9c5138;font:inherit;font-size:12px;font-weight:650;cursor:pointer}
 .process-result>button:hover{background:#fff0e9}
+.process-result input{width:100%;min-width:0;padding:8px;border:1px solid #d7c6c1;border-radius:6px;font:inherit;font-size:14px;color:#253755;background:white}
+.process-result mark{background:#c9efe0;color:#164939;border-radius:4px}
+.process-result small{color:#75584c;font-size:13px;overflow-wrap:anywhere}
 .process-result>button:focus-visible,.process-source:focus-visible{outline:3px solid #9494ff;outline-offset:2px}
 .process-continuity{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:9px 12px;border:1px solid #c5d9f1;border-radius:9px;background:#f3f8ff;color:#51627e;font-size:12px}
 .process-continuity>strong{color:#283f72;font-weight:650}

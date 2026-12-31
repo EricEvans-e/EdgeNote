@@ -13,6 +13,7 @@ import zipfile
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
+from .experiments import verified_experiments
 from .store import now
 
 _archive_lock = threading.Lock()
@@ -119,6 +120,13 @@ def _segments(job):
     return [{key: segment[key] for key in fields if key in segment} for segment in job.get('segments', [])]
 
 
+def _reading_spec(spec, sections):
+    result = {k: spec[k] for k in ('id', 'kind', 'title', 'nodes', 'edges', 'groups', 'steps', 'example') if k in spec}
+    if spec.get('kind') == 'process' and 'experiments' in spec:
+        result['experiments'] = verified_experiments(spec['experiments'], sections)
+    return result
+
+
 def manifest(job, *, original_assets=None, related_entries=None):
     result = {key: _safe(job.get(key)) for key in ('id', 'title', 'revision', 'manual_edited',
         'created_at', 'updated_at', 'error_code', 'coverage', 'original_filename', 'mode', 'verification_status')}
@@ -129,7 +137,7 @@ def manifest(job, *, original_assets=None, related_entries=None):
         note = job['note']
         result['reading_note'] = _safe({
             'organization': {'status': (note.get('organization') or {}).get('status')},
-            'diagram_specs': [{k: d[k] for k in ('id', 'kind', 'title', 'nodes', 'edges', 'groups', 'steps', 'example') if k in d}
+            'diagram_specs': [_reading_spec(d, note.get('sections', []))
                               for d in note.get('diagram_specs', []) if d.get('status') != 'failed'
                               and not any(g.get('manual_edited') and g.get('kind') == d.get('kind')
                                           for g in job.get('diagrams', []))],

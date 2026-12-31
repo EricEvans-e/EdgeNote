@@ -2,6 +2,7 @@ import {useEffect, useState} from 'react';
 import {ArrowLeft, ArrowRight, Pause, Play, RotateCcw, Clock3} from 'lucide-react';
 import {calculateVerse, values, verse} from './poemAttention';
 import './VerseLab.css';
+import {Predict} from './Predict';
 
 const stages = ['逐字打分','整行计算','先读四字','换入后四字','统一尺度','核对结果'];
 const titles = ['“蒹”要从哪几个字取信息？','八个字各贡献了多少？','只见到“蒹葭苍苍”，先留下什么？','“白露为霜”进来了，旧结果还能用吗？','把两块放到同一把尺上','只存一块，能得到相同的答案吗？'];
@@ -160,6 +161,10 @@ export function VerseLab({onSegment}:{onSegment?:(id:string)=>void}) {
         {step>=2 && <Ledger calc={calc} step={step}/>}</>:step===4?
         <Merge calc={calc} shift={shift} change={v=>{play(false);change(v)}}/>:<Comparison calc={calc}/>}
     </div>
+    {step===3&&<Predict key={shift} question="两个块的指数和与加权和，能直接相加吗？"
+      choices={['直接相加','先统一尺度']} answer={left.max===right.max?0:1}
+      why={left.max===right.max?'两边都减去了同一个最大值，两个缩放因子都等于 1。':
+        '两个块的基准分别是 '+left.max+' 和 '+right.max+'。先把较小基准下的两项累计量都乘以 exp('+(Math.min(left.max,right.max)-calc.max)+')，再合并。'}/>}
     <div className="vl-controls">
       {onSegment && <button onClick={()=>{play(false);onSegment(sources[step][0])}}><Clock3 size={14}/>原讲解 {sources[step][1]}</button>}
       <button aria-label="重置诗句演算" onClick={()=>{play(false);jump(0);change(0)}}><RotateCcw size={15}/></button>
